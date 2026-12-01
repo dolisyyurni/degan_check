@@ -1,6 +1,19 @@
-# Degan Check
+<section align="center">
+  <img src="./images/logo.svg" alt="degan-check logo" width=200/>
+   
+   <h1>Degan Check</h1>
 
-Degan Check is an online shop for fresh coconut products. It is built with Next.js and React, uses Clerk for customer authentication, and stores product and editorial content in Sanity.
+  <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js"/>
+  <img src="https://img.shields.io/badge/Clerk-6C47FF?style=for-the-badge&logo=clerk&logoColor=white" alt="Clerk"/>
+  <img src="https://img.shields.io/badge/Sanity-F03E2F?style=for-the-badge&logo=sanity&logoColor=white" alt="Sanity"/>
+  <img src="https://img.shields.io/badge/Zustand-453F39?style=for-the-badge&logo=react&logoColor=white" alt="Zustand"/>
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React"/>
+  
+</section>
+
+<p align="justify">
+   Degan Check is an e-commerce platform specializing in fresh coconut products, developed over a six-month period. Built with Next.js and React, the platform leverages Clerk for secure customer authentication and Sanity as a headless CMS to manage product information and editorial content. It aims to deliver a seamless shopping experience through a modern, scalable, and user-friendly interface.
+</p>
 
 ## Features
 
