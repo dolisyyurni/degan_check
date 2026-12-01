@@ -25,7 +25,7 @@ export type Address = {
   email?: string;
   address?: string;
   city?: string;
-  subdistrict?: string;
+  state?: string;
   zip?: string;
   default?: boolean;
   createdAt?: string;
