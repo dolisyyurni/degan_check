@@ -1,40 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Degan Check
+
+Degan Check is an online shop for fresh coconut products. It is built with Next.js and React, uses Clerk for customer authentication, and stores product and editorial content in Sanity.
+
+## Features
+
+- Home page with featured products, categories, and customer service information
+- Product catalog with category browsing and product detail pages
+- Shopping cart and persistent wishlist
+- Clerk sign-in protection for cart and wishlist pages
+- Delivery address creation from the cart
+- Product reviews submitted by signed-in customers
+- Embedded Sanity Studio at `/studio` for managing site content
+
+Payment processing is not configured yet. The cart currently displays a message when a customer tries to proceed to checkout.
+
+## Tech Stack
+
+- Next.js 16 App Router and React 19
+- TypeScript
+- Clerk for authentication
+- Sanity for the content management system and data API
+- Zustand for cart and wishlist state, persisted in the browser
+- Tailwind CSS and Radix UI components
+
+## Requirements
+
+- Node.js and npm
+- A Clerk application
+- A Sanity project and dataset
 
 ## Getting Started
 
-First, run the development server:
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create a `.env` file in the project root and add the environment variables below.
+
+3. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000).
+
+## Environment Variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Clerk publishable key used by the authentication UI. |
+| `CLERK_SECRET_KEY` | Yes | Server-side Clerk secret key. Keep it private. |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Yes | Sanity project ID. |
+| `NEXT_PUBLIC_SANITY_DATASET` | Yes | Sanity dataset used by the application and Studio. |
+| `SANITY_API_READ_TOKEN` | Yes | Sanity token used by the live content queries. Give it read-only access; the live client may use it in the browser. |
+| `SANITY_API_WRITE_TOKEN` | Yes | Server-side Sanity token with permission to create address and review documents. |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | No | Sanity API version; defaults to `2026-07-27` in `sanity/env.ts`. |
+
+Keep `CLERK_SECRET_KEY` and `SANITY_API_WRITE_TOKEN` private and never prefix them with `NEXT_PUBLIC_`. The read token should have only the access needed to read published content.
+
+## Available Scripts
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev      # Start the development server
+npm run build    # Create a production build
+npm run start    # Start the production server
+npm run lint     # Run ESLint
+npm run typegen  # Extract the Sanity schema and generate TypeScript types
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Routes
 
-## Product reviews
+| Route | Description |
+| --- | --- |
+| `/` | Store home page |
+| `/shop` | Product catalog |
+| `/category/[slug]` | Products in a category |
+| `/product/[slug]` | Product details and reviews |
+| `/cart` | Shopping cart and delivery address selection |
+| `/wishlist` | Saved products |
+| `/studio` | Sanity Studio |
 
-Review submission requires a server-side `SANITY_API_WRITE_TOKEN` with permission to create documents in the configured Sanity dataset. Keep this token private and do not prefix it with `NEXT_PUBLIC_`.
+## Project Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+app/
+  (client)/             Store pages and customer actions
+  studio/               Embedded Sanity Studio route
+components/             Shared UI and store components
+sanity/
+  lib/                  Sanity client, image, and live query setup
+  queries/              GROQ queries and data helpers
+  schemaTypes/          Sanity document schemas
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Content Management
 
-## Learn More
+Open `/studio` while the application is running to use the embedded Sanity Studio. The schemas in `sanity/schemaTypes/` define the content types, including products, categories, reviews, and addresses.
 
-To learn more about Next.js, take a look at the following resources:
+The Sanity client permits remote images from `cdn.sanity.io`. Product images should be stored in Sanity so they can be rendered by Next.js.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy the application to a platform that supports Next.js. Configure the environment variables listed above in the deployment environment, then use `npm run build` to build and `npm run start` to start the production server. Ensure the Sanity write token has only the permissions required by the application.
