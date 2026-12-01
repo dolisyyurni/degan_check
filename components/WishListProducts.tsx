@@ -15,9 +15,9 @@ import AddToCartButton from "./AddToCartButton";
 
 const WishListProducts = () => {
   const [visibleProducts, setVisibleProducts] = useState(7);
-  const { favoriteProduct, removeFromFavorite, resetFavorite } = useStore();
+  const { favorites, removeFavorite, resetFavorite } = useStore();
   const loadMore = () => {
-    setVisibleProducts((prev) => Math.min(prev + 5, favoriteProduct.length));
+    setVisibleProducts((prev) => Math.min(prev + 5, favorites.length));
   };
 
   const handleResetWishlist = () => {
@@ -32,7 +32,7 @@ const WishListProducts = () => {
 
   return (
     <Container>
-      {favoriteProduct?.length > 0 ? (
+      {favorites.length > 0 ? (
         <>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
@@ -49,14 +49,14 @@ const WishListProducts = () => {
                 </tr>
               </thead>
               <tbody>
-                {favoriteProduct
+                {favorites
                   ?.slice(0, visibleProducts)
                   ?.map((product: Product) => (
                     <tr key={product?._id} className="border-b">
                       <td className="px-2 py-4 flex items-center gap-2">
                         <X
                           onClick={() => {
-                            removeFromFavorite(product?._id);
+                            removeFavorite(product?._id);
                             toast.success("Product removed from wishlist");
                           }}
                           size={18}
@@ -111,7 +111,7 @@ const WishListProducts = () => {
             </table>
           </div>
           <div className="flex items-center gap-2">
-            {visibleProducts < favoriteProduct?.length && (
+            {visibleProducts < favorites.length && (
               <div className="my-5">
                 <Button variant="outline" onClick={loadMore}>
                   Load More
@@ -129,7 +129,7 @@ const WishListProducts = () => {
               </div>
             )}
           </div>
-          {favoriteProduct?.length > 0 && (
+          {favorites.length > 0 && (
             <Button
               onClick={handleResetWishlist}
               className="mb-5 font-semibold"
