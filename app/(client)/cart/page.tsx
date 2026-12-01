@@ -13,6 +13,15 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -22,12 +31,15 @@ import { Address } from "@/sanity.types";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import useStore from "@/store";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { ShoppingBag, Trash } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { AddressActionState, createAddress } from "./actions";
+
+type CartAddress = Address & { subdistrict?: string };
 
 const CartPage = () => {
   const {
@@ -40,16 +52,22 @@ const CartPage = () => {
   const [loading, setLoading] = useState(false);
   const groupedItems = useStore((state) => state.getGroupedItems());
   const { isSignedIn } = useAuth();
-  const [addresses, setAddresses] = useState<Address[] | null>(null);
-  const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
+  const { isLoaded: userLoaded, user } = useUser();
+  const [addresses, setAddresses] = useState<CartAddress[] | null>(null);
+  const [selectedAddress, setSelectedAddress] = useState<CartAddress | null>(null);
+  const [addressDialogOpen, setAddressDialogOpen] = useState(false);
+  const [addressState, addressFormAction, addressPending] = useActionState<AddressActionState, FormData>(
+    createAddress,
+    { status: "idle", message: "" },
+  );
 
-  const fetchAddresses = async () => {
+  const fetchAddresses = async (email: string) => {
     setLoading(true);
     try {
-      const query = `*[_type=="address"] | order(publishedAt desc)`;
-      const data = await client.fetch(query);
+      const query = `*[_type=="address" && email == $email] | order(createdAt desc)`;
+      const data = (await client.fetch(query, { email })) as CartAddress[];
       setAddresses(data);
-      const defaultAddress = data.find((addr: Address) => addr.default);
+      const defaultAddress = data.find((addr) => addr.default);
       if (defaultAddress) {
         setSelectedAddress(defaultAddress);
       } else if (data.length > 0) {
@@ -62,8 +80,21 @@ const CartPage = () => {
     }
   };
   useEffect(() => {
-    fetchAddresses();
-  }, []);
+    const email = user?.primaryEmailAddress?.emailAddress;
+    if (userLoaded && email) fetchAddresses(email);
+  }, [userLoaded, user?.primaryEmailAddress?.emailAddress]);
+
+  useEffect(() => {
+    if (addressState.status === "success" && addressState.address) {
+      const newAddress = addressState.address as CartAddress;
+      setAddresses((current) => [newAddress, ...(current ?? [])]);
+      setSelectedAddress(newAddress);
+      setAddressDialogOpen(false);
+      toast.success(addressState.message);
+    } else if (addressState.status === "error") {
+      toast.error(addressState.message);
+    }
+  }, [addressState]);
   const handleResetCart = () => {
     const confirmed = window.confirm(
       "Are you sure you want to reset your cart?"
@@ -219,7 +250,7 @@ const CartPage = () => {
                         </Button>
                       </div>
                     </div>
-                    {addresses && (
+                    {userLoaded && (
                       <div className="bg-white rounded-md mt-5">
                         <Card>
                           <CardHeader>
@@ -227,9 +258,7 @@ const CartPage = () => {
                           </CardHeader>
                           <CardContent>
                             <RadioGroup
-                              defaultValue={addresses
-                                ?.find((addr) => addr.default)
-                                ?._id.toString()}
+                              value={selectedAddress?._id}
                             >
                               {addresses?.map((address) => (
                                 <div
@@ -249,15 +278,58 @@ const CartPage = () => {
                                     </span>
                                     <span className="text-sm text-black/60">
                                       {address.address}, {address.city},{" "}
-                                      {address.state} {address.zip}
+                                      {address.subdistrict ?? address.state} {address.zip}
                                     </span>
                                   </Label>
                                 </div>
                               ))}
                             </RadioGroup>
-                            <Button variant="outline" className="w-full mt-4">
-                              Add New Address
-                            </Button>
+                            <Dialog open={addressDialogOpen} onOpenChange={setAddressDialogOpen}>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="w-full mt-4"
+                                onClick={() => setAddressDialogOpen(true)}
+                              >
+                                Add New Address
+                              </Button>
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle>Tambah alamat baru</DialogTitle>
+                                  <DialogDescription>Masukkan alamat pengiriman Anda.</DialogDescription>
+                                </DialogHeader>
+                                <form action={addressFormAction} className="grid gap-3">
+                                  <Label htmlFor="address-name">Nama alamat</Label>
+                                  <Input id="address-name" name="name" placeholder="Rumah, Kantor, dll." maxLength={50} required />
+                                  <Label htmlFor="address-street">Alamat lengkap</Label>
+                                  <Input id="address-street" name="address" placeholder="Nama jalan, nomor rumah, RT/RW" minLength={5} maxLength={100} required />
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <div className="grid gap-2">
+                                      <Label htmlFor="address-city">Kota</Label>
+                                      <Input id="address-city" name="city" required />
+                                    </div>
+                                    <div className="grid gap-2">
+                                      <Label htmlFor="address-subdistrict">Kecamatan</Label>
+                                      <Input id="address-subdistrict" name="subdistrict" required />
+                                    </div>
+                                  </div>
+                                  <Label htmlFor="address-zip">Kode pos</Label>
+                                  <Input id="address-zip" name="zip" inputMode="numeric" pattern="\d{5}(-\d{4})?" placeholder="12345" required />
+                                  <label className="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" name="default" className="size-4 accent-green-700" />
+                                    Jadikan alamat utama
+                                  </label>
+                                  <DialogFooter>
+                                    <Button type="button" variant="outline" onClick={() => setAddressDialogOpen(false)}>
+                                      Batal
+                                    </Button>
+                                    <Button type="submit" disabled={addressPending}>
+                                      {addressPending ? "Menyimpan..." : "Simpan alamat"}
+                                    </Button>
+                                  </DialogFooter>
+                                </form>
+                              </DialogContent>
+                            </Dialog>
                           </CardContent>
                         </Card>
                       </div>
