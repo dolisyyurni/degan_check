@@ -15,14 +15,13 @@ const ProductGrid = () => {
   const [loading, setLoading] = useState(false);
   const [selectedTab, setSelectedTab] = useState(productType[0]?.title || "");
 
-  const query = '*[_type == "product" && variant == $variant] | order(name desc) { ...,"category":category[]->title }';
+  const query = '*[_type == "product" && variant == $variant] | order(name desc) {...,"category":category[]->title}';
   
-  const params ={ variant: selectedTab.toLowerCase() };
   useEffect(() => {
     const fetchData=async()=>{
       setLoading(true);
       try {
-        const response = await client.fetch(query, params);
+        const response = await client.fetch<Product[]>(query, { variant: selectedTab.toLowerCase() } as never);
         setProducts(response);
       } catch (error) {
         console.error("Product fetching Error:", error);
@@ -31,7 +30,7 @@ const ProductGrid = () => {
       }
     };
     fetchData();
-  }, [selectedTab]);
+  }, [selectedTab, query]);
 
   return (
     <div>

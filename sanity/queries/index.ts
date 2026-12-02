@@ -1,7 +1,8 @@
 import { sanityFetch } from "../lib/live";
 import { LATEST_BLOGS_QUERY, PRODUCT_BY_SLUG_QUERY } from "./query";
+import type { Category, Product } from "@/sanity.types";
 
-const getCategories=async (quantity?: number) => {
+const getCategories=async (quantity?: number): Promise<Category[]> => {
     try {
         const query = quantity 
         ? `*[_type == 'category'] | order(name asc) [0...$quantity] {..., "productCount": count(*[_type == "product" && references(^._id)])}`
@@ -9,7 +10,7 @@ const getCategories=async (quantity?: number) => {
 
         const {data}=await sanityFetch({query, params: quantity ? {quantity} : {} })
 
-        return data;
+        return (data ?? []) as Category[];
 
     } catch (error) {
         console.log("Error fetching categories:", error);
@@ -27,10 +28,10 @@ const getLatestBlogs = async () => {
     }
 }
 
-const getProductBySlug = async (slug: string) => {
+const getProductBySlug = async (slug: string): Promise<(Product & { reviews?: Array<{ _id: string; authorName?: string; rating?: number; comment?: string; _createdAt?: string }> }) | null> => {
     try {
         const product = await sanityFetch({ query: PRODUCT_BY_SLUG_QUERY, params: { slug } });
-        return product?.data || null;
+        return (product?.data as Product & { reviews?: Array<{ _id: string; authorName?: string; rating?: number; comment?: string; _createdAt?: string }> } | null) ?? null;
     } catch (error) {
         console.log("Error fetching product by ID:", error);
         return null;

@@ -81,12 +81,16 @@ const CartPage = () => {
   };
   useEffect(() => {
     const email = user?.primaryEmailAddress?.emailAddress;
-    if (userLoaded && email) fetchAddresses(email);
+    // Fetching also updates the loading state while synchronizing with the address API.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (userLoaded && email) void fetchAddresses(email);
   }, [userLoaded, user?.primaryEmailAddress?.emailAddress]);
 
   useEffect(() => {
     if (addressState.status === "success" && addressState.address) {
       const newAddress = addressState.address as CartAddress;
+      // Action state is the source of truth after the server action completes.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAddresses((current) => [newAddress, ...(current ?? [])]);
       setSelectedAddress(newAddress);
       setAddressDialogOpen(false);

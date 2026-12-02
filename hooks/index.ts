@@ -1,17 +1,17 @@
-import { useEffect, useRef, handleClickedOutside } from 'react'
+import { useEffect, useRef } from 'react'
 
 export function useOutsideClick<T extends HTMLElement>(callback:() => void){
     const ref =useRef<T>(null);
 
     useEffect(() =>{
-        const handleClickedOutside=(e:MouseEffect)=>{
+        const handleClickedOutside=(e:MouseEvent)=>{
             if (ref.current && ! ref.current.contains(e.target as Node)){
                 callback();
             }
         }
         document.addEventListener('mousedown', handleClickedOutside);
         return ()=>{
-         document.addEventListener('mousedown', handleClickedOutside);
+         document.removeEventListener('mousedown', handleClickedOutside);
         }
 
     }, [callback]);

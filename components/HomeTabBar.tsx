@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 interface Props {
     selectedTab: string;
-    onSelectTab: (tab: string) => void;
+    onTabSelect: (tab: string) => void;
 }
 
 const HomeTabBar = ({ selectedTab, onTabSelect }: Props) => {

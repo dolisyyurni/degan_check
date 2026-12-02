@@ -79,9 +79,9 @@ const WishListProducts = () => {
                         <p className="line-clamp-1">{product?.name}</p>
                       </td>
                       <td className="p-2 capitalize hidden md:table-cell">
-                        {product?.categories && (
+                        {product?.category && (
                           <p className="uppercase line-clamp-1 text-xs font-medium">
-                            {product.categories.map((cat) => cat).join(", ")}
+                            {product.category.map((cat) => cat._ref).join(", ")}
                           </p>
                         )}
                       </td>
