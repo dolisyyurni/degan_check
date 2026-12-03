@@ -1,0 +1,112 @@
+"use server";
+
+import { randomInt, randomUUID } from "node:crypto";
+import { currentUser } from "@clerk/nextjs/server";
+import { createClient } from "next-sanity";
+import { Address } from "@/sanity.types";
+import { apiVersion, dataset, projectId } from "@/sanity/env";
+import { CartItem } from "@/store";
+
+export interface Metadata {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  clerkUserId?: string;
+  address?: Address | null;
+}
+
+export interface GroupedCartItems {
+  product: CartItem["product"];
+  quantity: number;
+}
+
+export interface QrisCheckoutSession {
+  id: string;
+  orderNumber: string;
+  amount: number;
+  uniqueCode: number;
+  totalToPay: number;
+  currency: "IDR";
+  qrisImageUrl: string;
+  status: "pending";
+  customer: { name: string; email: string; clerkUserId: string };
+  address: Address | null | undefined;
+  items: { productId: string; name: string; unitPrice: number; quantity: number }[];
+}
+
+/**
+ * Creates a QRIS checkout instruction without a payment gateway.
+ * This is only a pending session: a static QR image cannot confirm that money arrived.
+ */
+export async function createCheckoutSession(
+  items: GroupedCartItems[],
+  metadata: Metadata,
+): Promise<QrisCheckoutSession> {
+  const user = await currentUser();
+  const email = user?.primaryEmailAddress?.emailAddress;
+  if (!user || !email) throw new Error("Silakan login untuk checkout.");
+  if (metadata.customerEmail !== email || (metadata.clerkUserId && metadata.clerkUserId !== user.id)) {
+    throw new Error("Data pelanggan tidak sesuai dengan akun yang sedang login.");
+  }
+  if (!Array.isArray(items) || items.length < 1 || items.length > 30) {
+    throw new Error("Keranjang kosong atau tidak valid.");
+  }
+  if (!metadata.orderNumber || metadata.orderNumber.length > 100) {
+    throw new Error("Nomor pesanan tidak valid.");
+  }
+
+  const requested = items.map(({ product, quantity }) => {
+    if (!product?._id || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
+      throw new Error("Produk atau jumlah pesanan tidak valid.");
+    }
+    return { productId: product._id, quantity };
+  });
+  if (new Set(requested.map((item) => item.productId)).size !== requested.length) {
+    throw new Error("Keranjang memuat produk duplikat.");
+  }
+
+  const sanity = createClient({ projectId, dataset, apiVersion, useCdn: false });
+  const [products, address] = await Promise.all([
+    sanity.fetch(
+    '*[_type == "product" && _id in $ids]{_id,name,price,discount}',
+    { ids: requested.map((item) => item.productId) },
+    ) as Promise<{ _id: string; name?: string; price?: number; discount?: number }[]>,
+    metadata.address?._id
+      ? sanity.fetch('*[_type == "address" && _id == $id && email == $email][0]', { id: metadata.address._id, email }) as Promise<Address | null>
+      : Promise.resolve(null),
+  ]);
+  if (metadata.address && !address) throw new Error("Alamat pengiriman tidak ditemukan untuk akun ini.");
+  if (products.length !== requested.length) throw new Error("Satu atau beberapa produk sudah tidak tersedia.");
+  const normalizedItems = requested.map(({ productId, quantity }) => {
+    const product = products.find((candidate) => candidate._id === productId);
+    if (!product || typeof product.price !== "number" || !Number.isFinite(product.price) || product.price < 0) {
+      throw new Error("Harga produk tidak valid.");
+    }
+    const discount = Math.min(Math.max(product.discount ?? 0, 0), 100);
+    const unitPrice = Math.round(product.price * (1 - discount / 100));
+    return { productId, name: product.name || "Produk", unitPrice, quantity };
+  });
+  const amount = normalizedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Total pembayaran tidak valid.");
+
+  // The suffix helps customers distinguish payments. It is not a payment verification mechanism.
+  const uniqueCode = randomInt(1, 1000);
+  const qrisImageUrl = process.env.NEXT_PUBLIC_QRIS_IMAGE_URL || "/qris.png";
+  if (!qrisImageUrl.startsWith("/") && !/^https:\/\//i.test(qrisImageUrl)) {
+    throw new Error("Konfigurasi URL QRIS tidak valid.");
+  }
+
+  return {
+    id: randomUUID(),
+    orderNumber: metadata.orderNumber,
+    amount,
+    uniqueCode,
+    totalToPay: amount + uniqueCode,
+    currency: "IDR",
+    qrisImageUrl,
+    status: "pending",
+    customer: { name: user.fullName || metadata.customerName, email, clerkUserId: user.id },
+    address,
+    items: normalizedItems,
+  };
+}
