@@ -44,25 +44,25 @@ export async function createCheckoutSession(
 ): Promise<QrisCheckoutSession> {
   const user = await currentUser();
   const email = user?.primaryEmailAddress?.emailAddress;
-  if (!user || !email) throw new Error("Silakan login untuk checkout.");
+  if (!user || !email) throw new Error("Please sign in to check out.");
   if (metadata.customerEmail !== email || (metadata.clerkUserId && metadata.clerkUserId !== user.id)) {
-    throw new Error("Data pelanggan tidak sesuai dengan akun yang sedang login.");
+    throw new Error("Customer information does not match the signed-in account.");
   }
   if (!Array.isArray(items) || items.length < 1 || items.length > 30) {
-    throw new Error("Keranjang kosong atau tidak valid.");
+    throw new Error("The cart is empty or invalid.");
   }
   if (!metadata.orderNumber || metadata.orderNumber.length > 100) {
-    throw new Error("Nomor pesanan tidak valid.");
+    throw new Error("The order number is invalid.");
   }
 
   const requested = items.map(({ product, quantity }) => {
     if (!product?._id || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
-      throw new Error("Produk atau jumlah pesanan tidak valid.");
+      throw new Error("A product or its quantity is invalid.");
     }
     return { productId: product._id, quantity };
   });
   if (new Set(requested.map((item) => item.productId)).size !== requested.length) {
-    throw new Error("Keranjang memuat produk duplikat.");
+    throw new Error("The cart contains duplicate products.");
   }
 
   const sanity = createClient({ projectId, dataset, apiVersion, useCdn: false });
@@ -75,25 +75,25 @@ export async function createCheckoutSession(
       ? sanity.fetch('*[_type == "address" && _id == $id && email == $email][0]', { id: metadata.address._id, email }) as Promise<Address | null>
       : Promise.resolve(null),
   ]);
-  if (metadata.address && !address) throw new Error("Alamat pengiriman tidak ditemukan untuk akun ini.");
-  if (products.length !== requested.length) throw new Error("Satu atau beberapa produk sudah tidak tersedia.");
+  if (metadata.address && !address) throw new Error("The shipping address was not found for this account.");
+  if (products.length !== requested.length) throw new Error("One or more products are no longer available.");
   const normalizedItems = requested.map(({ productId, quantity }) => {
     const product = products.find((candidate) => candidate._id === productId);
     if (!product || typeof product.price !== "number" || !Number.isFinite(product.price) || product.price < 0) {
-      throw new Error("Harga produk tidak valid.");
+      throw new Error("A product price is invalid.");
     }
     const discount = Math.min(Math.max(product.discount ?? 0, 0), 100);
     const unitPrice = Math.round(product.price * (1 - discount / 100));
-    return { productId, name: product.name || "Produk", unitPrice, quantity };
+    return { productId, name: product.name || "Product", unitPrice, quantity };
   });
   const amount = normalizedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Total pembayaran tidak valid.");
+  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("The payment total is invalid.");
 
   // The suffix helps customers distinguish payments. It is not a payment verification mechanism.
   const uniqueCode = randomInt(1, 1000);
   const qrisImageUrl = process.env.NEXT_PUBLIC_QRIS_IMAGE_URL || "/qris.png";
   if (!qrisImageUrl.startsWith("/") && !/^https:\/\//i.test(qrisImageUrl)) {
-    throw new Error("Konfigurasi URL QRIS tidak valid.");
+    throw new Error("The QRIS image URL configuration is invalid.");
   }
 
   return {
