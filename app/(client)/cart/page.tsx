@@ -299,36 +299,36 @@ const CartPage = () => {
                               </Button>
                               <DialogContent>
                                 <DialogHeader>
-                                  <DialogTitle>Tambah alamat baru</DialogTitle>
-                                  <DialogDescription>Masukkan alamat pengiriman Anda.</DialogDescription>
+                                  <DialogTitle>Add a New Address</DialogTitle>
+                                  <DialogDescription>Enter your delivery address.</DialogDescription>
                                 </DialogHeader>
                                 <form action={addressFormAction} className="grid gap-3">
-                                  <Label htmlFor="address-name">Nama alamat</Label>
-                                  <Input id="address-name" name="name" placeholder="Rumah, Kantor, dll." maxLength={50} required />
-                                  <Label htmlFor="address-street">Alamat lengkap</Label>
-                                  <Input id="address-street" name="address" placeholder="Nama jalan, nomor rumah, RT/RW" minLength={5} maxLength={100} required />
+                                  <Label htmlFor="address-name">Address name</Label>
+                                  <Input id="address-name" name="name" placeholder="Home, Office, etc." maxLength={50} required />
+                                  <Label htmlFor="address-street">Street address</Label>
+                                  <Input id="address-street" name="address" placeholder="Street name, house number, apartment" minLength={5} maxLength={100} required />
                                   <div className="grid grid-cols-2 gap-3">
                                     <div className="grid gap-2">
-                                      <Label htmlFor="address-city">Kota</Label>
+                                      <Label htmlFor="address-city">City</Label>
                                       <Input id="address-city" name="city" required />
                                     </div>
                                     <div className="grid gap-2">
-                                      <Label htmlFor="address-subdistrict">Kecamatan</Label>
+                                      <Label htmlFor="address-subdistrict">District</Label>
                                       <Input id="address-subdistrict" name="subdistrict" required />
                                     </div>
                                   </div>
-                                  <Label htmlFor="address-zip">Kode pos</Label>
+                                  <Label htmlFor="address-zip">Postal code</Label>
                                   <Input id="address-zip" name="zip" inputMode="numeric" pattern="\d{5}(-\d{4})?" placeholder="12345" required />
                                   <label className="flex items-center gap-2 text-sm">
                                     <input type="checkbox" name="default" className="size-4 accent-green-700" />
-                                    Jadikan alamat utama
+                                    Set as my default address
                                   </label>
                                   <DialogFooter>
                                     <Button type="button" variant="outline" onClick={() => setAddressDialogOpen(false)}>
-                                      Batal
+                                      Cancel
                                     </Button>
                                     <Button type="submit" disabled={addressPending}>
-                                      {addressPending ? "Menyimpan..." : "Simpan alamat"}
+                                      {addressPending ? "Saving..." : "Save address"}
                                     </Button>
                                   </DialogFooter>
                                 </form>

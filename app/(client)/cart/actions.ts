@@ -27,7 +27,7 @@ export async function createAddress(
   const user = await currentUser();
   const email = user?.primaryEmailAddress?.emailAddress;
   if (!user || !email) {
-    return { status: "error", message: "Silakan login dengan email untuk menambahkan alamat." };
+    return { status: "error", message: "Please sign in with an email address to add a delivery address." };
   }
 
   const name = formData.get("name");
@@ -36,18 +36,18 @@ export async function createAddress(
   const subdistrict = formData.get("subdistrict");
   const zip = formData.get("zip");
   if ([name, address, city, subdistrict, zip].some((value) => typeof value !== "string")) {
-    return { status: "error", message: "Lengkapi semua kolom alamat." };
+    return { status: "error", message: "Please complete all address fields." };
   }
 
   const values = [name, address, city, subdistrict, zip].map((value) => (value as string).trim());
   const [cleanName, cleanAddress, cleanCity, cleanSubdistrict, cleanZip] = values;
   if (!cleanName || cleanName.length > 50 || cleanAddress.length < 5 || cleanAddress.length > 100 || !cleanCity || cleanCity.length > 50 || !cleanSubdistrict || !/^\d{5}(-\d{4})?$/.test(cleanZip)) {
-    return { status: "error", message: "Periksa kembali nama dan detail alamat. Kode pos harus 5 digit." };
+    return { status: "error", message: "Please check the address details. The postal code must contain 5 digits." };
   }
 
   const token = process.env.SANITY_API_WRITE_TOKEN;
   if (!token) {
-    return { status: "error", message: "Fitur alamat belum dikonfigurasi. Tambahkan SANITY_API_WRITE_TOKEN di environment server." };
+    return { status: "error", message: "Address saving is not configured. Add SANITY_API_WRITE_TOKEN to the server environment." };
   }
 
   try {
@@ -66,7 +66,7 @@ export async function createAddress(
 
     return {
       status: "success",
-      message: "Alamat berhasil ditambahkan.",
+      message: "Address added successfully.",
       address: {
         _id: created._id,
         _type: "address",
@@ -80,6 +80,6 @@ export async function createAddress(
       },
     };
   } catch {
-    return { status: "error", message: "Alamat gagal disimpan. Coba lagi beberapa saat." };
+    return { status: "error", message: "Could not save the address. Please try again shortly." };
   }
 }
