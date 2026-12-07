@@ -162,6 +162,105 @@ export const orderType = defineType({
             type: "datetime",
             validation: (Rule) => Rule.required(),
         }),
+
+        {
+            name: "orderNumber",
+            title: "Order Number",
+            type: "string",
+        },
+
+        {
+            name: "customerName",
+            title: "Customer Name",
+            type: "string",
+        },
+
+        {
+            name: "customerPhone",
+            title: "Customer Phone",
+            type: "string",
+        },
+
+        {
+            name: "customerAddress",
+            title: "Customer Address",
+            type: "text",
+        },
+
+        {
+            name: "items",
+            title: "Order Items",
+            type: "array",
+            of: [
+                {
+                type: "object",
+                fields: [
+                    { name: "productId", type: "string" },
+                    { name: "productName", type: "string" },
+                    { name: "price", type: "number" },
+                    { name: "quantity", type: "number" },
+                    { name: "subtotal", type: "number" },
+                ],
+                },
+            ],
+        },
+
+        {
+            name: "subtotal",
+            title: "Subtotal",
+            type: "number",
+        },
+
+        {
+            name: "shippingCost",
+            title: "Shipping Cost",
+            type: "number",
+        },
+
+        {
+            name: "total",
+            title: "Total",
+            type: "number",
+        },
+
+        {
+            name: "paymentMethod",
+            title: "Payment Method",
+            type: "string",
+        },
+
+        {
+            name: "paymentStatus",
+            title: "Payment Status",
+            type: "string",
+            options: {
+                list: [
+                { title: "Pending", value: "pending" },
+                { title: "Awaiting Verification", value: "pending_verification" },
+                { title: "Paid", value: "paid" },
+                { title: "Rejected", value: "rejected" },
+                ],
+            },
+        },
+
+        {
+            name: "paymentProof",
+            title: "Payment Proof",
+            type: "string",
+        },
+
+        {
+            name: "createdAt",
+            title: "Created At",
+            type: "datetime",
+        },
+
+        {
+            name: "verifiedAt",
+            title: "Verified At",
+            type: "datetime",
+        },
+
     ],
 
     preview: {
