@@ -10,6 +10,8 @@ import MobileMenu from "./MobileMenu";
 import { currentUser } from "@clerk/nextjs/server";
 import { ClerkLoaded, UserButton } from "@clerk/nextjs";
 import { Show } from "@clerk/nextjs";
+import Link from "next/link";
+import { Logs } from "lucide-react";
 
 const Header = async() => {
   const user = await currentUser();
@@ -32,6 +34,9 @@ const Header = async() => {
           
           <ClerkLoaded>
             <Show when="signed-in">
+              <Link href={"/orders"}>
+                <Logs />
+              </Link>
               <UserButton />
             </Show>
             {!user && <SignIn />}
