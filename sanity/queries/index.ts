@@ -1,5 +1,5 @@
 import { sanityFetch } from "../lib/live";
-import { LATEST_BLOGS_QUERY, PRODUCT_BY_SLUG_QUERY } from "./query";
+import { LATEST_BLOGS_QUERY, PRODUCT_BY_SLUG_QUERY, MY_ORDERS_QUERY } from "./query";
 import type { Category, Product } from "@/sanity.types";
 
 const getCategories=async (quantity?: number): Promise<Category[]> => {
@@ -37,5 +37,18 @@ const getProductBySlug = async (slug: string): Promise<(Product & { reviews?: Ar
         return null;
     }
 }
+
+const getMyOrders = async (userId: string) => {
+  try {
+    const orders = await sanityFetch({
+      query: MY_ORDERS_QUERY,
+      params: { userId },
+    });
+    return orders?.data || null;
+  } catch (error) {
+    console.error("Error fetching product by ID:", error);
+    return null;
+  }
+};
 
 export { getCategories, getLatestBlogs, getProductBySlug }
