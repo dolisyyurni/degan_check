@@ -7,7 +7,7 @@ import CartIcon from "./CartIcon";
 import FavoriteButton from "./FavoriteButton";
 import SignIn from "./SignIn";
 import MobileMenu from "./MobileMenu";
-import { currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { ClerkLoaded, UserButton } from "@clerk/nextjs";
 import { Show } from "@clerk/nextjs";
 import Link from "next/link";
@@ -40,7 +40,7 @@ const Header = async() => {
           <ClerkLoaded>
             <Show when="signed-in">
 
-              <Link href={"/orders"}>
+              <Link href={"/orders"} className="group relative hover:text-shop_light_green hoverEffect">
                 <Logs />
                 <span className="absolute -top-1 -right-1 bg-shop_btn_dark_green text-white h-3.5 w-3.5 rounded-full text-xs font-semibold flex items-center justify-center">
                   {orders?.length ? orders?.length : 0}
