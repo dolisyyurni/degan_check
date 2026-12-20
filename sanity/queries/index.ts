@@ -51,4 +51,4 @@ const getMyOrders = async (userId: string) => {
   }
 };
 
-export { getCategories, getLatestBlogs, getProductBySlug }
+export { getCategories, getLatestBlogs, getProductBySlug, getMyOrders };
