@@ -38,4 +38,11 @@ const getProductBySlug = async (slug: string): Promise<(Product & { reviews?: Ar
     }
 }
 
-export { getCategories, getLatestBlogs, getProductBySlug }
+const MY_ORDERS_QUERY =
+  defineQuery(`*[_type == 'order' && clerkUserId == $userId] | order(orderData desc){
+...,products[]{
+  ...,product->
+}
+}`);
+
+export { getCategories, getLatestBlogs, getProductBySlug, MY_ORDERS_QUERY };
