@@ -21,4 +21,12 @@ const PRODUCT_BY_SLUG_QUERY = defineQuery(
       }
     }`
 )
-export { LATEST_BLOGS_QUERY, PRODUCT_BY_SLUG_QUERY }
+
+const MY_ORDERS_QUERY =
+  defineQuery(`*[_type == 'order' && clerkUserId == $userId] | order(orderData desc){
+...,products[]{
+  ...,product->
+}
+}`);
+
+export { LATEST_BLOGS_QUERY, PRODUCT_BY_SLUG_QUERY, MY_ORDERS_QUERY }
