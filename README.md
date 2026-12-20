@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/Zustand-453F39?style=for-the-badge&logo=react&logoColor=white" alt="Zustand"/>
   <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React"/>
   <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Meta-0467DF?style=for-the-badge&logo=meta&logoColor=white" alt="Meta" />
   
 </section>
 
