@@ -91,12 +91,19 @@ export async function createCheckoutSession(
 
   // The suffix helps customers distinguish payments. It is not a payment verification mechanism.
   const uniqueCode = randomInt(1, 1000);
-  const qrisImageUrl = process.env.NEXT_PUBLIC_QRIS_IMAGE_URL || "/qris.png";
-  if (!qrisImageUrl.startsWith("/") && !/^https:\/\//i.test(qrisImageUrl)) {
+  const qrisBase64 = process.env.QRIS_IMAGE_BASE64?.replace(/\s/g, "");
+  const qrisMimeType = process.env.QRIS_IMAGE_MIME_TYPE?.trim() || "image/png";
+  if (qrisBase64 && (!/^image\/(png|jpeg|webp)$/i.test(qrisMimeType) || !/^[A-Za-z0-9+/]+={0,2}$/.test(qrisBase64))) {
+    throw new Error("QRIS image configuration is invalid. Check QRIS_IMAGE_BASE64 and QRIS_IMAGE_MIME_TYPE.");
+  }
+  const qrisImageUrl = qrisBase64
+    ? `data:${qrisMimeType};base64,${qrisBase64}`
+    : process.env.NEXT_PUBLIC_QRIS_IMAGE_URL || "/qris.png";
+  if (!qrisBase64 && !qrisImageUrl.startsWith("/") && !/^https:\/\//i.test(qrisImageUrl)) {
     throw new Error("The QRIS image URL configuration is invalid.");
   }
 
-  return {
+  const session: QrisCheckoutSession = {
     id: randomUUID(),
     orderNumber: metadata.orderNumber,
     amount,
@@ -109,4 +116,30 @@ export async function createCheckoutSession(
     address,
     items: normalizedItems,
   };
+
+  const token = process.env.SANITY_API_WRITE_TOKEN;
+  if (!token) throw new Error("Checkout is not configured. Add SANITY_API_WRITE_TOKEN to the server environment.");
+  const writeClient = createClient({ projectId, dataset, apiVersion, useCdn: false, token });
+  await writeClient.create({
+    _type: "order",
+    orderId: session.id,
+    orderNumber: session.orderNumber,
+    clerkUserId: user.id,
+    customerName: session.customer.name,
+    email,
+    products: normalizedItems.map((item) => ({ _key: item.productId, product: { _type: "reference", _ref: item.productId }, quantity: item.quantity })),
+    items: normalizedItems.map((item) => ({ productId: item.productId, productName: item.name, price: item.unitPrice, quantity: item.quantity, subtotal: item.unitPrice * item.quantity })),
+    totalPrice: session.totalToPay,
+    total: session.totalToPay,
+    subtotal: amount,
+    amountDiscount: 0,
+    currency: "IDR",
+    status: "pending",
+    paymentMethod: "QRIS",
+    paymentStatus: "pending",
+    orderDate: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+    address: address ? { name: address.name, addressLine1: address.address, city: address.city, subdistrict: address.subdistrict, zip: address.zip } : undefined,
+  });
+  return session;
 }

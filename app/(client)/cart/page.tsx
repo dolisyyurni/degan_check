@@ -38,6 +38,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { AddressActionState, createAddress } from "./actions";
+import { createCheckoutSession, QrisCheckoutSession } from "@/actions/CreateCheckoutSession";
 
 type CartAddress = Address & { subdistrict?: string };
 
@@ -50,6 +51,7 @@ const CartPage = () => {
     resetCart,
   } = useStore();
   const [loading, setLoading] = useState(false);
+  const [checkout, setCheckout] = useState<QrisCheckoutSession | null>(null);
   const groupedItems = useStore((state) => state.getGroupedItems());
   const { isSignedIn } = useAuth();
   const { isLoaded: userLoaded, user } = useUser();
@@ -109,8 +111,26 @@ const CartPage = () => {
     }
   };
 
-  const handleCheckout = () => {
-    toast.error("Checkout has not been configured. Payment integration is not yet available.");
+  const handleCheckout = async () => {
+    if (!user?.primaryEmailAddress?.emailAddress || !groupedItems.length) {
+      toast.error("Sign in and add products before checkout.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const session = await createCheckoutSession(groupedItems, {
+        orderNumber: `DG-${Date.now()}`,
+        customerName: user.fullName || user.firstName || "Customer",
+        customerEmail: user.primaryEmailAddress.emailAddress,
+        clerkUserId: user.id,
+        address: selectedAddress,
+      });
+      setCheckout(session);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not start checkout.");
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <div className="bg-gray-50 pb-52 md:pb-10">
@@ -383,6 +403,21 @@ const CartPage = () => {
       ) : (
         <NoAccess />
       )}
+      <Dialog open={!!checkout} onOpenChange={(open) => { if (!open) setCheckout(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Bayar dengan QRIS</DialogTitle>
+            <DialogDescription>Scan QRIS dengan aplikasi pembayaran Anda. Pesanan akan menunggu verifikasi pembayaran.</DialogDescription>
+          </DialogHeader>
+          {checkout && <div className="grid justify-items-center gap-3 text-center">
+            <img src={checkout.qrisImageUrl} alt="QRIS untuk pembayaran" className="max-h-72 w-auto rounded border bg-white p-2" />
+            <p className="font-semibold">Total: Rp{checkout.totalToPay.toLocaleString("id-ID")}</p>
+            <p className="text-sm text-muted-foreground">Nomor pesanan: {checkout.orderNumber}</p>
+            <p className="text-sm">Simpan bukti pembayaran. Status pesanan masih menunggu konfirmasi admin.</p>
+          </div>}
+          <DialogFooter><Button type="button" onClick={() => { setCheckout(null); resetCart(); }}>Selesai</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
