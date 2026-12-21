@@ -3,6 +3,8 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, projectId } from "@/sanity/env";
+import cloudinary from "@/lib/cloudinary";
+import { sendAdminNotification } from "@/lib/whatsapp";
 
 export type AddressActionState = {
   status: "idle" | "success" | "error";
@@ -81,5 +83,58 @@ export async function createAddress(
     };
   } catch {
     return { status: "error", message: "Could not save the address. Please try again shortly." };
+  }
+}
+
+export async function uploadPaymentProof(formData: FormData): Promise<{ success: boolean; message: string }> {
+  const user = await currentUser();
+  const email = user?.primaryEmailAddress?.emailAddress;
+  const orderId = formData.get("orderId");
+  const file = formData.get("proof");
+  if (!user || !email) return { success: false, message: "Silakan masuk kembali sebelum mengirim bukti." };
+  if (typeof orderId !== "string" || !orderId || !(file instanceof File)) {
+    return { success: false, message: "Pilih gambar bukti pembayaran terlebih dahulu." };
+  }
+  if (!/^image\/(png|jpeg|webp)$/i.test(file.type) || file.size < 1 || file.size > 5 * 1024 * 1024) {
+    return { success: false, message: "Bukti harus berupa PNG, JPG, atau WebP maksimal 5 MB." };
+  }
+
+  const token = process.env.SANITY_API_WRITE_TOKEN;
+  if (!token) return { success: false, message: "Token tulis Sanity belum dikonfigurasi." };
+  const sanity = createClient({ projectId, dataset, apiVersion, useCdn: false, token });
+  const order = await sanity.fetch(
+    '*[_type == "order" && orderId == $orderId && clerkUserId == $userId && paymentMethod == "QRIS"][0]{_id,orderNumber,total,paymentProof,paymentStatus}',
+    { orderId, userId: user.id },
+  ) as { _id: string; orderNumber?: string; total?: number; paymentProof?: string; paymentStatus?: string } | null;
+  if (!order) return { success: false, message: "Pesanan tidak ditemukan untuk akun ini." };
+  if (order.paymentProof) return { success: false, message: "Bukti pembayaran untuk pesanan ini sudah dikirim." };
+
+  try {
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const uploaded = await cloudinary.uploader.upload(
+      `data:${file.type};base64,${bytes.toString("base64")}`,
+      { folder: "degan-check/payment-proofs", public_id: orderId, overwrite: true, resource_type: "image" },
+    );
+    await sanity.patch(order._id).set({
+      paymentProof: uploaded.secure_url,
+      paymentStatus: "pending_verification",
+    }).commit();
+
+    let notificationMessage = "Bukti tersimpan; notifikasi WhatsApp admin terkirim.";
+    try {
+      await sendAdminNotification({
+        orderNumber: order.orderNumber || orderId,
+        customerName: user.fullName || user.firstName || "Pelanggan",
+        customerPhone: user.phoneNumbers[0]?.phoneNumber || "Tidak dicantumkan",
+        total: order.total || 0,
+        paymentMethod: "QRIS",
+        paymentStatus: `Menunggu verifikasi. Bukti: ${uploaded.secure_url}`,
+      });
+    } catch {
+      notificationMessage = "Bukti tersimpan di Cloudinary, tetapi notifikasi WhatsApp gagal dikirim.";
+    }
+    return { success: true, message: notificationMessage };
+  } catch {
+    return { success: false, message: "Gagal menyimpan bukti pembayaran. Periksa konfigurasi Cloudinary dan coba lagi." };
   }
 }

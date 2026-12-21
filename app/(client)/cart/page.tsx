@@ -37,7 +37,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { AddressActionState, createAddress } from "./actions";
+import { AddressActionState, createAddress, uploadPaymentProof } from "./actions";
 import { createCheckoutSession, QrisCheckoutSession } from "@/actions/CreateCheckoutSession";
 
 type CartAddress = Address & { subdistrict?: string };
@@ -52,6 +52,8 @@ const CartPage = () => {
   } = useStore();
   const [loading, setLoading] = useState(false);
   const [checkout, setCheckout] = useState<QrisCheckoutSession | null>(null);
+  const [proofUploading, setProofUploading] = useState(false);
+  const [proofSent, setProofSent] = useState(false);
   const groupedItems = useStore((state) => state.getGroupedItems());
   const { isSignedIn } = useAuth();
   const { isLoaded: userLoaded, user } = useUser();
@@ -414,8 +416,29 @@ const CartPage = () => {
             <p className="font-semibold">Total: Rp{checkout.totalToPay.toLocaleString("id-ID")}</p>
             <p className="text-sm text-muted-foreground">Nomor pesanan: {checkout.orderNumber}</p>
             <p className="text-sm">Simpan bukti pembayaran. Status pesanan masih menunggu konfirmasi admin.</p>
+            {!proofSent ? <form className="grid w-full gap-3 text-left" onSubmit={async (event) => {
+              event.preventDefault();
+              if (!checkout) return;
+              const formData = new FormData(event.currentTarget);
+              formData.set("orderId", checkout.id);
+              setProofUploading(true);
+              try {
+                const result = await uploadPaymentProof(formData);
+                if (result.success) setProofSent(true);
+                toast[result.success ? "success" : "error"](result.message);
+              } catch {
+                toast.error("Gagal mengirim bukti pembayaran.");
+              } finally {
+                setProofUploading(false);
+              }
+            }}>
+              <Label htmlFor="payment-proof">Unggah bukti pembayaran</Label>
+              <Input id="payment-proof" name="proof" type="file" accept="image/png,image/jpeg,image/webp" required />
+              <p className="text-xs text-muted-foreground">PNG, JPG, atau WebP; maksimal 5 MB.</p>
+              <Button type="submit" disabled={proofUploading}>{proofUploading ? "Mengirim bukti..." : "Kirim bukti ke admin"}</Button>
+            </form> : <p className="text-sm font-medium text-green-700">Bukti terkirim. Admin akan memverifikasi pembayaran Anda.</p>}
           </div>}
-          <DialogFooter><Button type="button" onClick={() => { setCheckout(null); resetCart(); }}>Selesai</Button></DialogFooter>
+          <DialogFooter><Button type="button" disabled={proofUploading} onClick={() => { setCheckout(null); resetCart(); }}>Selesai</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
