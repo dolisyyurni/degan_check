@@ -103,9 +103,9 @@ export async function uploadPaymentProof(formData: FormData): Promise<{ success:
   if (!token) return { success: false, message: "Token tulis Sanity belum dikonfigurasi." };
   const sanity = createClient({ projectId, dataset, apiVersion, useCdn: false, token });
   const order = await sanity.fetch(
-    '*[_type == "order" && orderId == $orderId && clerkUserId == $userId && paymentMethod == "QRIS"][0]{_id,orderNumber,total,paymentProof,paymentStatus}',
+    '*[_type == "order" && orderId == $orderId && clerkUserId == $userId && paymentMethod == "QRIS"][0]{_id,orderNumber,total,paymentProof,paymentStatus,items[]{productName,quantity}}',
     { orderId, userId: user.id },
-  ) as { _id: string; orderNumber?: string; total?: number; paymentProof?: string; paymentStatus?: string } | null;
+  ) as { _id: string; orderNumber?: string; total?: number; paymentProof?: string; paymentStatus?: string; items?: { productName?: string; quantity?: number }[] } | null;
   if (!order) return { success: false, message: "Pesanan tidak ditemukan untuk akun ini." };
   if (order.paymentProof) return { success: false, message: "Bukti pembayaran untuk pesanan ini sudah dikirim." };
 
@@ -122,13 +122,17 @@ export async function uploadPaymentProof(formData: FormData): Promise<{ success:
 
     let notificationMessage = "Bukti tersimpan; notifikasi WhatsApp admin terkirim.";
     try {
+      const itemSummary = (order.items ?? [])
+        .map((item) => `${item.productName || "Produk"} x${item.quantity || 1}`)
+        .join(", ");
+      const details = `Menunggu verifikasi. Barang: ${itemSummary || "lihat pesanan"}. Bukti: ${uploaded.secure_url}`;
       await sendAdminNotification({
         orderNumber: order.orderNumber || orderId,
         customerName: user.fullName || user.firstName || "Pelanggan",
         customerPhone: user.phoneNumbers[0]?.phoneNumber || "Tidak dicantumkan",
         total: order.total || 0,
         paymentMethod: "QRIS",
-        paymentStatus: `Menunggu verifikasi. Bukti: ${uploaded.secure_url}`,
+        paymentStatus: details.slice(0, 1024),
       });
     } catch {
       notificationMessage = "Bukti tersimpan di Cloudinary, tetapi notifikasi WhatsApp gagal dikirim.";
