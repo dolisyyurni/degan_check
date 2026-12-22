@@ -1,5 +1,4 @@
 "use client"
-import { client } from '@/sanity/lib/client';
 import { Loader2 } from 'lucide-react';
 import { Title } from './ui/text';
 import { Category, Product } from '@/sanity.types';
@@ -39,20 +38,12 @@ const Shop = ({ categories }: Props) => {
           maxPrice = max;
         }
       }
-      const query = `
-      *[_type == "product"
-        && (!defined($selectedCategory) || references(*[_type == "category" && slug.current == $selectedCategory]._id))
-        && price >= $minPrice
-        && (!defined($maxPrice) || price <= $maxPrice)]
-      | order(name asc) {
-        ..., "category": category[]->title
-      }
-      `;
-
-      const data = await client.fetch<Product[]>(
-        query,
-        { selectedCategory, minPrice, maxPrice }
-      );
+      const query = new URLSearchParams({ minPrice: String(minPrice) });
+      if (selectedCategory) query.set("category", selectedCategory);
+      if (maxPrice !== null) query.set("maxPrice", String(maxPrice));
+      const response = await fetch(`/api/products?${query.toString()}`);
+      if (!response.ok) throw new Error(`Product API returned ${response.status}`);
+      const data = await response.json() as Product[];
       if (!cancelled) setProducts(data ?? []);
     } catch (error) {
       console.log("Shop Product Fetching  Error", error);

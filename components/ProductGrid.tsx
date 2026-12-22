@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import HomeTabBar from "./HomeTabBar";
 import { productType } from "@/constants/data";
-import { client } from "@/sanity/lib/client";   
 import { motion } from "motion/react";
 import { Loader2 } from "lucide-react";
 import NoProductAvailable from "./NoProductAvailable";
@@ -15,14 +14,14 @@ const ProductGrid = () => {
   const [loading, setLoading] = useState(false);
   const [selectedTab, setSelectedTab] = useState(productType[0]?.title || "");
 
-  const query = '*[_type == "product" && variant == $variant] | order(name desc) {...,"category":category[]->title}';
-  
   useEffect(() => {
     const fetchData=async()=>{
       setLoading(true);
       try {
-        const response = await client.fetch<Product[]>(query, { variant: selectedTab.toLowerCase() } as never);
-        setProducts(response);
+        const response = await fetch(`/api/products?variant=${encodeURIComponent(selectedTab.toLowerCase())}`);
+        if (!response.ok) throw new Error(`Product API returned ${response.status}`);
+        const data = await response.json() as Product[];
+        setProducts(data);
       } catch (error) {
         console.error("Product fetching Error:", error);
       } finally {
@@ -30,7 +29,7 @@ const ProductGrid = () => {
       }
     };
     fetchData();
-  }, [selectedTab, query]);
+  }, [selectedTab]);
 
   return (
     <div>
