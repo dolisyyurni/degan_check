@@ -21,19 +21,25 @@
 
 ```mermaid
 flowchart LR
-    Customer[Customer] --> Browse[Home, shop, category, product]
-    Browse --> Cart[Cart]
-    Cart --> Login[Clerk sign-in]
-    Login --> Address[Delivery address]
-    Address --> Order[Create pending order<br/>Sanity]
-    Order --> QRIS[Show QRIS from Drive URL]
-    QRIS --> Pay[Customer pays]
-    Pay --> Proof[Upload receipt]
-    Proof --> Cloudinary[Receipt image<br/>Cloudinary]
-    Cloudinary --> Update[Save proof URL and status<br/>Sanity]
-    Update --> WhatsApp[WhatsApp template<br/>to admin]
-    WhatsApp --> Review[Admin reviews receipt]
-    Browse -. products, categories, images .-> Sanity[Sanity CMS]
+    Visitor[Customer] --> Home[Home page]
+    Home --> Catalog[Shop and category pages]
+    Catalog --> Product[Product details]
+    Product --> Cart[Cart]
+    Cart --> Auth{Signed in?}
+    Auth -- No --> SignIn[Sign in with Clerk]
+    SignIn --> Cart
+    Auth -- Yes --> Address[Select delivery address]
+    Address --> Checkout[Create pending order in Sanity]
+    Checkout --> QRIS[Show QRIS image and payment total]
+    QRIS --> Pay[Customer pays with banking or wallet app]
+    Pay --> Receipt[Customer uploads payment receipt]
+    Receipt --> Cloudinary[Store receipt image in Cloudinary]
+    Cloudinary --> UpdateOrder[Save receipt URL and pending verification status in Sanity]
+    UpdateOrder --> WhatsApp[Send approved WhatsApp template to admin]
+    WhatsApp --> Review[Admin reviews order and payment receipt]
+
+    Catalog -. product and category data .-> Sanity[Sanity CMS]
+    Product -. product images .-> Sanity
 ```
 
 ## Features
