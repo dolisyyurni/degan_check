@@ -109,19 +109,39 @@ export async function uploadPaymentProof(formData: FormData): Promise<{ success:
   if (!order) return { success: false, message: "Pesanan tidak ditemukan untuk akun ini." };
   if (order.paymentProof) return { success: false, message: "Bukti pembayaran untuk pesanan ini sudah dikirim." };
 
+  const cloudinaryEnv = [
+    process.env.CLOUDINARY_CLOUD_NAME,
+    process.env.CLOUDINARY_API_KEY,
+    process.env.CLOUDINARY_API_SECRET,
+  ];
+  if (cloudinaryEnv.some((value) => !value)) {
+    return { success: false, message: "Konfigurasi Cloudinary belum lengkap di environment deployment." };
+  }
+
+  let uploaded: { secure_url: string };
   try {
     const bytes = Buffer.from(await file.arrayBuffer());
-    const uploaded = await cloudinary.uploader.upload(
+    uploaded = await cloudinary.uploader.upload(
       `data:${file.type};base64,${bytes.toString("base64")}`,
       { folder: "degan-check/payment-proofs", public_id: orderId, overwrite: true, resource_type: "image" },
     );
+  } catch (error) {
+    console.error("Cloudinary payment proof upload failed:", error);
+    return { success: false, message: "Cloudinary gagal menerima bukti. Periksa CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, dan CLOUDINARY_API_SECRET di Vercel." };
+  }
+
+  try {
     await sanity.patch(order._id).set({
       paymentProof: uploaded.secure_url,
       paymentStatus: "pending_verification",
     }).commit();
+  } catch (error) {
+    console.error("Sanity payment proof update failed:", error);
+    return { success: false, message: "Bukti sudah masuk Cloudinary, tetapi order gagal diperbarui di Sanity. Periksa SANITY_API_WRITE_TOKEN." };
+  }
 
-    let notificationMessage = "Bukti tersimpan; notifikasi WhatsApp admin terkirim.";
-    try {
+  let notificationMessage = "Bukti tersimpan; notifikasi WhatsApp admin terkirim.";
+  try {
       const itemSummary = (order.items ?? [])
         .map((item) => `${item.productName || "Produk"} x${item.quantity || 1}`)
         .join(", ");
@@ -134,11 +154,9 @@ export async function uploadPaymentProof(formData: FormData): Promise<{ success:
         paymentMethod: "QRIS",
         paymentStatus: details.slice(0, 1024),
       });
-    } catch {
-      notificationMessage = "Bukti tersimpan di Cloudinary, tetapi notifikasi WhatsApp gagal dikirim.";
-    }
-    return { success: true, message: notificationMessage };
-  } catch {
-    return { success: false, message: "Gagal menyimpan bukti pembayaran. Periksa konfigurasi Cloudinary dan coba lagi." };
+  } catch (error) {
+    console.error("WhatsApp payment notification failed:", error);
+    notificationMessage = "Bukti tersimpan di Cloudinary dan Sanity, tetapi notifikasi WhatsApp gagal dikirim. Periksa env Meta dan status template.";
   }
+  return { success: true, message: notificationMessage };
 }
