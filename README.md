@@ -78,7 +78,7 @@ QRIS payment is not automatically verified by a payment gateway. Customers scan 
 | `SANITY_API_READ_TOKEN` | Yes | Sanity token used by the live content queries. Give it read-only access; the live client may use it in the browser. |
 | `SANITY_API_WRITE_TOKEN` | Yes | Server-side Sanity token with permission to create addresses and orders, update payment status and proof URLs, and create reviews. |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | No | Sanity API version; defaults to `2026-07-27` in `sanity/env.ts`. |
-| `NEXT_PUBLIC_QRIS_IMAGE_URL` | No | QRIS image path or HTTPS URL. Defaults to `/qris.png`, served from `public/qris.png`. |
+| `NEXT_PUBLIC_QRIS_IMAGE_URL` | Yes | Public HTTPS URL of the QRIS image. For Google Drive, share the image as Viewer with anyone who has the link and use its share URL. |
 | `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name used to upload payment receipts. |
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key. Keep it private. |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret. Keep it private. |
@@ -91,7 +91,7 @@ Keep `CLERK_SECRET_KEY`, Sanity write token, Cloudinary credentials, and WhatsAp
 
 ## QRIS and WhatsApp Payment Notifications
 
-1. During checkout, the server validates the cart against Sanity product prices, creates a pending QRIS order, and displays the QRIS image from `/qris.png` (or `NEXT_PUBLIC_QRIS_IMAGE_URL`).
+1. During checkout, the server validates the cart against Sanity product prices, creates a pending QRIS order, and displays the image from `NEXT_PUBLIC_QRIS_IMAGE_URL`. Google Drive share links are converted to a direct image URL by the server.
 2. After paying, the customer uploads a PNG, JPG, or WebP receipt up to 5 MB in the checkout dialog.
 3. The app uploads the receipt to Cloudinary, saves its URL to the Sanity order, and changes `paymentStatus` to `pending_verification`.
 4. After the receipt and order update succeed, the app sends a WhatsApp template message to `WHATSAPP_ADMIN_NUMBER`.
@@ -110,26 +110,20 @@ The template must be active/approved in the WhatsApp Business Account used by th
 ## Web Application Flow
 
 ```mermaid
-flowchart TD
-    Visitor[Customer] --> Home[Home page]
-    Home --> Catalog[Shop and category pages]
-    Catalog --> Product[Product details]
-    Product --> Cart[Cart]
-    Cart --> Auth{Signed in?}
-    Auth -- No --> SignIn[Sign in with Clerk]
-    SignIn --> Cart
-    Auth -- Yes --> Address[Select delivery address]
-    Address --> Checkout[Create pending order in Sanity]
-    Checkout --> QRIS[Show QRIS image and payment total]
-    QRIS --> Pay[Customer pays with banking or wallet app]
-    Pay --> Receipt[Customer uploads payment receipt]
-    Receipt --> Cloudinary[Store receipt image in Cloudinary]
-    Cloudinary --> UpdateOrder[Save receipt URL and pending verification status in Sanity]
-    UpdateOrder --> WhatsApp[Send approved WhatsApp template to admin]
-    WhatsApp --> Review[Admin reviews order and payment receipt]
-
-    Catalog -. product and category data .-> Sanity[Sanity CMS]
-    Product -. product images .-> Sanity
+flowchart LR
+    Customer[Customer] --> Browse[Home, shop, category, product]
+    Browse --> Cart[Cart]
+    Cart --> Login[Clerk sign-in]
+    Login --> Address[Delivery address]
+    Address --> Order[Create pending order<br/>Sanity]
+    Order --> QRIS[Show QRIS from Drive URL]
+    QRIS --> Pay[Customer pays]
+    Pay --> Proof[Upload receipt]
+    Proof --> Cloudinary[Receipt image<br/>Cloudinary]
+    Cloudinary --> Update[Save proof URL and status<br/>Sanity]
+    Update --> WhatsApp[WhatsApp template<br/>to admin]
+    WhatsApp --> Review[Admin reviews receipt]
+    Browse -. products, categories, images .-> Sanity[Sanity CMS]
 ```
 
 ## Available Scripts

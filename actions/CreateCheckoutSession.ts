@@ -91,15 +91,22 @@ export async function createCheckoutSession(
 
   // The suffix helps customers distinguish payments. It is not a payment verification mechanism.
   const uniqueCode = randomInt(1, 1000);
-  const qrisBase64 = process.env.QRIS_IMAGE_BASE64?.replace(/\s/g, "");
-  const qrisMimeType = process.env.QRIS_IMAGE_MIME_TYPE?.trim() || "image/png";
-  if (qrisBase64 && (!/^image\/(png|jpeg|webp)$/i.test(qrisMimeType) || !/^[A-Za-z0-9+/]+={0,2}$/.test(qrisBase64))) {
-    throw new Error("QRIS image configuration is invalid. Check QRIS_IMAGE_BASE64 and QRIS_IMAGE_MIME_TYPE.");
-  }
-  const qrisImageUrl = qrisBase64
-    ? `data:${qrisMimeType};base64,${qrisBase64}`
-    : process.env.NEXT_PUBLIC_QRIS_IMAGE_URL || "/qris.png";
-  if (!qrisBase64 && !qrisImageUrl.startsWith("/") && !/^https:\/\//i.test(qrisImageUrl)) {
+  const configuredQrisUrl = process.env.NEXT_PUBLIC_QRIS_IMAGE_URL?.trim();
+  if (!configuredQrisUrl) throw new Error("QRIS image URL is not configured. Set NEXT_PUBLIC_QRIS_IMAGE_URL.");
+  let qrisImageUrl: string;
+  try {
+    const url = new URL(configuredQrisUrl);
+    if (url.protocol !== "https:") throw new Error("QRIS image URL must use HTTPS.");
+    if (url.hostname === "drive.google.com") {
+      const fileId = url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] || url.searchParams.get("id");
+      if (!fileId) throw new Error("Google Drive link does not contain a file ID.");
+      url.pathname = "/uc";
+      url.search = "";
+      url.searchParams.set("export", "view");
+      url.searchParams.set("id", fileId);
+    }
+    qrisImageUrl = url.toString();
+  } catch {
     throw new Error("The QRIS image URL configuration is invalid.");
   }
 

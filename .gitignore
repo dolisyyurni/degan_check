@@ -42,5 +42,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# qris
+# QRIS is hosted outside the repository
 /public/qris.png
