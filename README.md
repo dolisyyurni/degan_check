@@ -17,6 +17,25 @@
    Degan Check is an e-commerce platform specializing in fresh coconut products, developed over a six-month period. Built with Next.js and React, the platform leverages Clerk for secure customer authentication and Sanity as a headless CMS to manage product information and editorial content. It aims to deliver a seamless shopping experience through a modern, scalable, and user-friendly interface.
 </p>
 
+## Web Application Flow
+
+```mermaid
+flowchart LR
+    Customer[Customer] --> Browse[Home, shop, category, product]
+    Browse --> Cart[Cart]
+    Cart --> Login[Clerk sign-in]
+    Login --> Address[Delivery address]
+    Address --> Order[Create pending order<br/>Sanity]
+    Order --> QRIS[Show QRIS from Drive URL]
+    QRIS --> Pay[Customer pays]
+    Pay --> Proof[Upload receipt]
+    Proof --> Cloudinary[Receipt image<br/>Cloudinary]
+    Cloudinary --> Update[Save proof URL and status<br/>Sanity]
+    Update --> WhatsApp[WhatsApp template<br/>to admin]
+    WhatsApp --> Review[Admin reviews receipt]
+    Browse -. products, categories, images .-> Sanity[Sanity CMS]
+```
+
 ## Features
 
 - Home page with featured products, categories, and customer service information
@@ -106,25 +125,6 @@ Create and get Meta approval for a WhatsApp message template named exactly `new_
 6. Payment status, item summary, and Cloudinary receipt URL
 
 The template must be active/approved in the WhatsApp Business Account used by the configured phone number ID. Meta setup alone does not trigger a notification: the customer must submit the payment receipt, and the Cloudinary upload plus Sanity update must succeed first. The app does not automatically detect whether QRIS funds arrived; an admin still needs to review the submitted receipt.
-
-## Web Application Flow
-
-```mermaid
-flowchart LR
-    Customer[Customer] --> Browse[Home, shop, category, product]
-    Browse --> Cart[Cart]
-    Cart --> Login[Clerk sign-in]
-    Login --> Address[Delivery address]
-    Address --> Order[Create pending order<br/>Sanity]
-    Order --> QRIS[Show QRIS from Drive URL]
-    QRIS --> Pay[Customer pays]
-    Pay --> Proof[Upload receipt]
-    Proof --> Cloudinary[Receipt image<br/>Cloudinary]
-    Cloudinary --> Update[Save proof URL and status<br/>Sanity]
-    Update --> WhatsApp[WhatsApp template<br/>to admin]
-    WhatsApp --> Review[Admin reviews receipt]
-    Browse -. products, categories, images .-> Sanity[Sanity CMS]
-```
 
 ## Available Scripts
 
