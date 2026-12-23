@@ -107,6 +107,31 @@ Create and get Meta approval for a WhatsApp message template named exactly `new_
 
 The template must be active/approved in the WhatsApp Business Account used by the configured phone number ID. Meta setup alone does not trigger a notification: the customer must submit the payment receipt, and the Cloudinary upload plus Sanity update must succeed first. The app does not automatically detect whether QRIS funds arrived; an admin still needs to review the submitted receipt.
 
+## Web Application Flow
+
+```mermaid
+flowchart TD
+    Visitor[Customer] --> Home[Home page]
+    Home --> Catalog[Shop and category pages]
+    Catalog --> Product[Product details]
+    Product --> Cart[Cart]
+    Cart --> Auth{Signed in?}
+    Auth -- No --> SignIn[Sign in with Clerk]
+    SignIn --> Cart
+    Auth -- Yes --> Address[Select delivery address]
+    Address --> Checkout[Create pending order in Sanity]
+    Checkout --> QRIS[Show QRIS image and payment total]
+    QRIS --> Pay[Customer pays with banking or wallet app]
+    Pay --> Receipt[Customer uploads payment receipt]
+    Receipt --> Cloudinary[Store receipt image in Cloudinary]
+    Cloudinary --> UpdateOrder[Save receipt URL and pending verification status in Sanity]
+    UpdateOrder --> WhatsApp[Send approved WhatsApp template to admin]
+    WhatsApp --> Review[Admin reviews order and payment receipt]
+
+    Catalog -. product and category data .-> Sanity[Sanity CMS]
+    Product -. product images .-> Sanity
+```
+
 ## Available Scripts
 
 ```bash
