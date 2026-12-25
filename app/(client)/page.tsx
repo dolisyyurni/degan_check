@@ -6,19 +6,23 @@ import HomeCategories from "@/components/HomeCategories";
 import { getCategories } from "@/sanity/queries";
 import CustomerService from "@/components/CustomerService";
 
-const Home = async() =>{
-  const categories= await getCategories(6);
+const Home = async () => {
+  const categories = await getCategories(6);
 
   return (
-    <Container>
+    <Container className="space-y-12 py-6 md:space-y-16 md:py-10">
       <HomeBanner />
-      <div className= "py-10">
+      <section aria-labelledby="featured-menu-heading">
         <ProductGrid />
-      </div>
-      <HomeCategories
-        categories={categories as Parameters<typeof HomeCategories>[0]["categories"]}
-      />
-      <CustomerService/>
+      </section>
+      <section id="categories" aria-labelledby="popular-categories-heading">
+        <HomeCategories
+          categories={
+            categories as Parameters<typeof HomeCategories>[0]["categories"]
+          }
+        />
+      </section>
+      <CustomerService />
     </Container>
   );
 };

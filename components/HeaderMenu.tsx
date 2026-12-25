@@ -1,42 +1,41 @@
-"use client"
-import { HeaderData } from "@/constants/data"
+"use client";
+import { HeaderData } from "@/constants/data";
 import { usePathname } from "next/navigation";
-import Link from "next/link"
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import React from "react";
 
 const HeaderMenu = () => {
   const pathname = usePathname();
-  console.log(pathname);
 
   return (
-    <div className="hidden md:inline-flex w-1/3 items-center gap-10 capitalize font-semibold text-lightColor font-normal justify-center">
-    {HeaderData?.map((item) => (
-        <Link
-          key={item.title}
-          href={item.link}
-          className={cn(
-            "hover:text-shop_light_green hoverEffect relative group",
-              pathname === item.link && "text-shop_light_green"
-          )}
-        >
-            {item?.title} 
-            <span
-              className={cn(
-                "absolute -bottom-0.5 left-1/2 w-0 h-0.5 bg-shop_light_green group-hover:w-1/2 group-hover:left-0 hoverEffect",
-                pathname === item.link && "left-0 w-1/2"
-              )}
-            />
+    <nav
+      aria-label="Main navigation"
+      className="hidden md:inline-flex items-center gap-2 rounded-2xl border border-shop_border/70 bg-shop_cream p-1.5"
+    >
+      {HeaderData?.map((item) => {
+        const isActive =
+          item.link === "/"
+            ? pathname === "/"
+            : pathname.startsWith(item.link);
+        return (
+          <Link
+            key={item.title}
+            href={item.link}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "inline-flex h-10 items-center rounded-xl px-5 text-base font-semibold hoverEffect",
+              isActive
+                ? "bg-shop_dark_green text-white shadow-sm"
+                : "text-darkColor hover:bg-shop_mint hover:text-shop_dark_green"
+            )}
+          >
+            {item?.title}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+};
 
-            <span 
-              className={cn(
-                "absolute -bottom-0.5 right-1/2 w-0 h-0.5 bg-shop_light_green group-hover:w-1/2 hoverEffect group-hover:right-0",
-                pathname === item.link && "right-0 w-1/2"
-              )} />
-        </Link>
-    ))}
-    </div>
-  )
-}
-
-export default HeaderMenu
+export default HeaderMenu;

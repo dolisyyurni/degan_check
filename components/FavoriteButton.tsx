@@ -1,14 +1,13 @@
-'use client';
-import { Product } from '@/sanity.types';
-import { Heart } from 'lucide-react'
-import Link from 'next/link'
-import React from 'react'
-import useStore from '@/store';
+"use client";
+import { Product } from "@/sanity.types";
+import { Heart } from "lucide-react";
+import Link from "next/link";
+import React from "react";
+import useStore from "@/store";
 
 const FavoriteButton = ({
   showProduct = false,
-  product,
-} : {
+}: {
   showProduct?: boolean;
   product?: Product | null | undefined;
 }) => {
@@ -17,19 +16,27 @@ const FavoriteButton = ({
   return (
     <>
       {!showProduct ? (
-        <Link href={"/wishlist"} className="group relative">
-          <Heart className="w-5 h-5 hover:text-shop_light_green hoverEffect" />
-          <span className="absolute -top-1 -right-1 bg-shop_dark_green text-white min-w-3.5 h-3.5 px-0.5 rounded-full text-[10px] font-semibold flex items-center justify-center">
+        <Link
+          href="/wishlist"
+          aria-label={`Saved items, ${favoriteCount}`}
+          className="group relative inline-flex h-11 items-center gap-2 rounded-xl border border-shop_border bg-shop_cream px-2.5 sm:px-3 text-sm font-semibold text-darkColor hover:border-shop_light_green hover:bg-shop_mint hover:text-shop_dark_green hoverEffect"
+        >
+          <Heart className="h-5 w-5 shrink-0" />
+          <span className="hidden lg:inline">Saved</span>
+          <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-shop_dark_green px-1 text-[11px] font-bold text-white shadow-sm">
             {favoriteCount}
           </span>
         </Link>
-      ):(
-        <button className="group relative hover:text-shop_light_green hoverEffect border border-shop_light_green/80 hover:border-shop_light_green p-1.5 rounded-sm" >
-          <Heart className="text-shop_light_green/80 group-hover:text-shop_light_green hoverEffect mt-0.5 w-5 h-5" />
+      ) : (
+        <button
+          type="button"
+          className="group relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-shop_border bg-white text-shop_dark_green hover:border-shop_light_green hover:bg-shop_mint hoverEffect"
+        >
+          <Heart className="h-5 w-5" />
         </button>
       )}
     </>
-  )
-}
+  );
+};
 
-export default FavoriteButton
+export default FavoriteButton;

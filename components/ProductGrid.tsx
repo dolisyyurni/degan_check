@@ -2,12 +2,11 @@
 import { useEffect, useState } from "react";
 import HomeTabBar from "./HomeTabBar";
 import { productType } from "@/constants/data";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Loader2 } from "lucide-react";
 import NoProductAvailable from "./NoProductAvailable";
 import ProductCard from "./ProductCard";
 import { Product } from "@/sanity.types";
-import { AnimatePresence } from "framer-motion";
 
 const ProductGrid = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -15,12 +14,15 @@ const ProductGrid = () => {
   const [selectedTab, setSelectedTab] = useState(productType[0]?.title || "");
 
   useEffect(() => {
-    const fetchData=async()=>{
+    const fetchData = async () => {
       setLoading(true);
       try {
-        const response = await fetch(`/api/products?variant=${encodeURIComponent(selectedTab.toLowerCase())}`);
-        if (!response.ok) throw new Error(`Product API returned ${response.status}`);
-        const data = await response.json() as Product[];
+        const response = await fetch(
+          `/api/products?variant=${encodeURIComponent(selectedTab.toLowerCase())}`
+        );
+        if (!response.ok)
+          throw new Error(`Product API returned ${response.status}`);
+        const data = (await response.json()) as Product[];
         setProducts(data);
       } catch (error) {
         console.error("Product fetching Error:", error);
@@ -32,38 +34,39 @@ const ProductGrid = () => {
   }, [selectedTab]);
 
   return (
-    <div>
+    <div className="space-y-8">
       <HomeTabBar selectedTab={selectedTab} onTabSelect={setSelectedTab} />
-      {loading ? (
-        <div className="flex flex-col items-center justify-center py-10 min-h-80 gap-4 bg-gray-100 w-full mt-10">
-        <div className="space-x-2 flex items-center text-blue-600">
-          <Loader2 className="w-5 h-6 animate-spin" />
-          <span>Product is loading...</span>
-        </div>
-      </div>
 
+      {loading ? (
+        <div className="flex min-h-80 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-shop_border bg-white py-12">
+          <Loader2 className="h-9 w-9 animate-spin text-shop_dark_green" />
+          <p className="text-lg font-semibold text-darkColor">
+            Loading {selectedTab.toLowerCase()} products...
+          </p>
+        </div>
       ) : products?.length ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-10">
-          {products?.map((product)=>(
-            <AnimatePresence key={product?._id}>
-              
-              <motion.div 
-                layout 
-                initial={{ opacity: 0.2 }}
-                animate={{ opacity: 1 }}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <AnimatePresence mode="popLayout">
+            {products.map((product) => (
+              <motion.div
+                key={product?._id}
+                layout
+                initial={{ opacity: 0.4, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="flex"
               >
                 <ProductCard product={product} />
               </motion.div>
-            </AnimatePresence>
-          ))}
+            ))}
+          </AnimatePresence>
         </div>
-
       ) : (
         <NoProductAvailable selectedTab={selectedTab} />
       )}
     </div>
-  )
-}
+  );
+};
 
-export default ProductGrid  
+export default ProductGrid;

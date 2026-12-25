@@ -2,7 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
-import { Loader2 } from "lucide-react";
+import { PackageSearch } from "lucide-react";
+import Link from "next/link";
 
 const NoProductAvailable = ({
   selectedTab,
@@ -11,56 +12,48 @@ const NoProductAvailable = ({
   selectedTab?: string;
   className?: string;
 }) => {
-    return (
-        <div
-            className={cn(
-                "flex flex-col items-center justify-center  py-10 min-h-80 space-y-4",
-                "text-center bg-gray-100 rounded-lg w-full mt-10",
-                className
-            )}
-        >
-            <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-            >
-                <h2 className="text-2xl font-bold text-gray-800">
-                    No Product Available
-                </h2>
-            </motion.div>
+  return (
+    <div
+      className={cn(
+        "flex min-h-80 w-full flex-col items-center justify-center space-y-4 rounded-2xl border border-shop_border bg-white px-6 py-12 text-center shadow-xs",
+        className
+      )}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-shop_mint text-shop_dark_green"
+      >
+        <PackageSearch className="h-8 w-8" />
+      </motion.div>
 
-            <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1}}
-                transition={{ delay: 0.2, duration: 0.5}}
-                className="text-gray-600"
-            >
-                We&apos;re sorry, but there are no products matching on {" "}
-                <span className="text-base font-semibold text-darkColor">
-                    {selectedTab}
-                </span>{" "}
-                Criteria at the moment.
-            </motion.p>
+      <h2 className="text-2xl font-bold text-darkColor">
+        No Products Found
+      </h2>
 
-            <motion.div
-                animate={{ scale: [1, 1.1, 1] }}
-                transition={{ repeat: Infinity, duration: 1.5 }}
-                className="flex items-center space-x-2 text-shop_dark_green"
-            >
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span>We&apos;re restocking shortly</span>
-            </motion.div>
+      <p className="max-w-md text-base leading-relaxed text-lightColor">
+        {selectedTab ? (
+          <>
+            There are no products available for{" "}
+            <span className="font-bold text-shop_dark_green">
+              {selectedTab}
+            </span>{" "}
+            right now. Please try another category or check back soon.
+          </>
+        ) : (
+          "No products match your selected filter right now. Try clearing the filters to see everything available."
+        )}
+      </p>
 
-            <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1}}
-                transition={{ delay: 0.4, duration: 0.5}}
-                className="text-sm text-gray-500"
-            >
-                Please check back later or explore our other product categories.
-            </motion.p>
-        </div>
-    )
-}
+      <Link
+        href="/shop"
+        className="mt-2 inline-flex h-11 items-center rounded-xl bg-shop_dark_green px-5 text-base font-bold text-white hover:bg-shop_light_green hoverEffect"
+      >
+        View All Products
+      </Link>
+    </div>
+  );
+};
 
-export default NoProductAvailable
+export default NoProductAvailable;

@@ -20,65 +20,70 @@ const OrdersPage = async () => {
   const orders = await getMyOrders(userId);
 
   return (
-    <div>
-      <Container className="py-10">
+    <div className="min-h-[60vh] bg-shop_cream py-8 md:py-12">
+      <Container>
         {orders?.length ? (
-          <Card className="w-full">
-            <CardHeader>
-              <CardTitle>Order List</CardTitle>
+          <Card className="w-full rounded-3xl border border-shop_border bg-white shadow-xs">
+            <CardHeader className="border-b border-shop_border pb-5">
+              <p className="text-sm font-bold uppercase tracking-wider text-shop_light_green">
+                Order History
+              </p>
+              <CardTitle className="text-2xl font-extrabold text-shop_dark_green">
+                Your Orders
+              </CardTitle>
+              <p className="text-base text-lightColor">
+                Tap any order row below to view full details.
+              </p>
             </CardHeader>
-            
-            <CardContent>
+
+            <CardContent className="pt-4">
               <ScrollArea>
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[100px] md:w-auto">
-                        Order Number
+                    <TableRow className="text-sm font-bold text-shop_dark_green">
+                      <TableHead className="w-[120px] md:w-auto">
+                        Order No.
                       </TableHead>
-
                       <TableHead className="hidden md:table-cell">
                         Date
                       </TableHead>
-
                       <TableHead>Customer</TableHead>
-
                       <TableHead className="hidden sm:table-cell">
                         Email
                       </TableHead>
-
                       <TableHead>Total</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="hidden sm:table-cell">
-                        Invoice Number
+                        Invoice
                       </TableHead>
-
                       <TableHead className="text-center">Action</TableHead>
                     </TableRow>
                   </TableHeader>
 
                   <OrdersComponent orders={orders} />
                 </Table>
-                
+
                 <ScrollBar orientation="horizontal" />
               </ScrollArea>
             </CardContent>
           </Card>
         ) : (
-          <div className="flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-            <FileX className="h-24 w-24 text-gray-400 mb-4" />
+          <div className="mx-auto flex max-w-lg flex-col items-center justify-center space-y-5 rounded-3xl border border-shop_border bg-white px-6 py-14 text-center shadow-xs">
+            <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-shop_mint text-shop_dark_green">
+              <FileX className="h-8 w-8" />
+            </span>
 
-            <h2 className="text-2xl font-semibold text-gray-900">
-              No orders found
+            <h2 className="text-2xl font-extrabold text-darkColor">
+              No orders yet
             </h2>
 
-            <p className="mt-2 text-sm text-gray-600 text-center max-w-md">
+            <p className="max-w-md text-base text-lightColor">
               It looks like you haven&apos;t placed any orders yet. Start
-              shopping to see your orders here!
+              shopping to see your orders here.
             </p>
-            
-            <Button asChild className="mt-6">
-              <Link href="/">Browse Products</Link>
+
+            <Button asChild size="lg">
+              <Link href="/shop">Browse Products</Link>
             </Button>
           </div>
         )}

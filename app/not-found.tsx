@@ -1,52 +1,64 @@
-import Logo from '@/components/Logo'
-import Link from 'next/link'
-import React from 'react'
-import './globals.css'
+import Logo from "@/components/Logo";
+import Link from "next/link";
+import React from "react";
+import "./globals.css";
 
 const NotFoundPage = () => {
-    return (
-        <div className="bg-white flex flex-col items-center justify-center px-4 sm:px-8 py-10 md:py-32">
-            <div className="max-w-md w-full space-y-8">
-                <div className="text-center">
-                    <Logo />
-
-                    <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
-                        Looking for something?
-                    </h2>
-
-                    <p className="mt-2 text-sm text-gray-600">
-                        We&apos;re sorry. The web address you etered is not a functioning page on our site.
-                    </p>
-                </div>
-
-                <div className="mt-8 space-y-6">
-                    <div className="rounded-md shadow-sm space-y-4">
-                        <Link href="/"  className="w-full flex items-center justify-center px-4 py-2 border border-transparent text-sm font-semibold rounded-md text-white bg-shop_dark_green/80 hover:bg-shop_dark_green focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amazonOrangeDark hoverEffect">
-                            Go to Degan Check&apos;s home page
-                        </Link>
-                        <Link href="/help" className="w-full flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-semibold rounded-md text-amazonBlue bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amazonBlue">
-                        Help
-                        </Link>
-                    </div>
-                </div>
-
-                <div className="mt-8 text-center">
-                    <div className="text-sm text-gray-600">
-                        <p>
-                            Need help? Visit the{" "}
-                            <Link href="/help" className="font-medium text-amazon-blue hover:text-amazon-blue-dark">
-                                Help section
-                            </Link>{" "}
-                            or{" "}
-                            <Link href="/contact" className="font-medium text-amazon-blue hover:text-amazon-blue-dark">
-                                contact us
-                            </Link>
-                        </p>
-                    </div>
-                </div>
-            </div>
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-shop_cream px-4 py-16">
+      <div className="w-full max-w-md space-y-6 rounded-3xl border border-shop_border bg-white p-8 text-center shadow-sm">
+        <div className="flex justify-center">
+          <Logo />
         </div>
-    )
-}
 
-export default NotFoundPage
+        <div className="space-y-2">
+          <p className="text-sm font-bold uppercase tracking-wider text-shop_orange">
+            Page Not Found
+          </p>
+          <h2 className="text-3xl font-extrabold text-darkColor">
+            Looking for something?
+          </h2>
+          <p className="text-base leading-relaxed text-lightColor">
+            We&apos;re sorry. The web address you entered could not be found on
+            our site.
+          </p>
+        </div>
+
+        <div className="space-y-3 pt-2">
+          <Link
+            href="/"
+            className="flex h-12 w-full items-center justify-center rounded-xl bg-shop_dark_green px-4 text-base font-bold text-white shadow-sm hover:bg-shop_light_green hoverEffect"
+          >
+            Go to Home Page
+          </Link>
+          <Link
+            href="/shop"
+            className="flex h-12 w-full items-center justify-center rounded-xl border border-shop_border bg-shop_cream px-4 text-base font-bold text-darkColor hover:border-shop_light_green hover:bg-shop_mint hoverEffect"
+          >
+            Browse All Products
+          </Link>
+        </div>
+
+        <p className="text-sm text-lightColor">
+          Need help? Visit{" "}
+          <Link
+            href="/help"
+            className="font-bold text-shop_dark_green underline underline-offset-4"
+          >
+            Help
+          </Link>{" "}
+          or{" "}
+          <Link
+            href="/contact"
+            className="font-bold text-shop_dark_green underline underline-offset-4"
+          >
+            Contact Us
+          </Link>
+          .
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default NotFoundPage;

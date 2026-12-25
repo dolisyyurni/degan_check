@@ -3,7 +3,7 @@
 import useStore from "@/store";
 import { useState } from "react";
 import Container from "./Container";
-import { Heart, X } from "lucide-react";
+import { ArrowRight, Heart, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { Product } from "@/sanity.types";
@@ -12,6 +12,7 @@ import Image from "next/image";
 import { urlFor } from "@/sanity/lib/image";
 import PriceFormatter from "./PriceFormatter";
 import AddToCartButton from "./AddToCartButton";
+import { Title } from "./ui/text";
 
 const WishListProducts = () => {
   const [visibleProducts, setVisibleProducts] = useState(7);
@@ -22,143 +23,156 @@ const WishListProducts = () => {
 
   const handleResetWishlist = () => {
     const confirmReset = window.confirm(
-      "Are you sure you want to reset your wishlist?"
+      "Are you sure you want to remove all saved items?"
     );
     if (confirmReset) {
       resetFavorite();
-      toast.success("Wishlist reset successfully");
+      toast.success("Saved items cleared");
     }
   };
 
   return (
-    <Container>
+    <Container className="py-8 md:py-12">
       {favorites.length > 0 ? (
-        <>
-          <div className="overflow-x-auto">
+        <div className="space-y-6">
+          <div className="flex flex-col gap-3 rounded-2xl border border-shop_border bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wider text-shop_light_green">
+                Saved Favorites
+              </p>
+              <Title>Your Saved Items ({favorites.length})</Title>
+            </div>
+
+            <Button
+              onClick={handleResetWishlist}
+              variant="destructive"
+              size="default"
+            >
+              <Trash2 className="h-4 w-4" />
+              <span>Clear All</span>
+            </Button>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-shop_border bg-white shadow-xs">
             <table className="w-full border-collapse">
-              <thead className="border-b">
-                <tr className="bg-black/5">
-                  <th className="p-2 text-left">Image</th>
-                  <th className="p-2 text-left hidden md:table-cell">
-                    Category
-                  </th>
-                  <th className="p-2 text-left hidden md:table-cell">Type</th>
-                  <th className="p-2 text-left hidden md:table-cell">Status</th>
-                  <th className="p-2 text-left">Price</th>
-                  <th className="p-2 text-center md:text-left">Action</th>
+              <thead className="border-b border-shop_border bg-shop_cream">
+                <tr className="text-sm font-bold text-shop_dark_green">
+                  <th className="p-4 text-left">Product</th>
+                  <th className="hidden p-4 text-left md:table-cell">Type</th>
+                  <th className="hidden p-4 text-left md:table-cell">Stock</th>
+                  <th className="p-4 text-left">Price</th>
+                  <th className="p-4 text-left">Action</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-shop_border">
                 {favorites
-                  ?.slice(0, visibleProducts)
-                  ?.map((product: Product) => (
-                    <tr key={product?._id} className="border-b">
-                      <td className="px-2 py-4 flex items-center gap-2">
-                        <X
-                          onClick={() => {
-                            removeFavorite(product?._id);
-                            toast.success("Product removed from wishlist");
-                          }}
-                          size={18}
-                          className="hover:text-red-600 hover:cursor-pointer hoverEffect"
-                        />
-                        {product?.images && (
-                          <Link
-                            href={`/product/${product?.slug?.current}`}
-                            className="border rounded-md group hidden md:inline-flex"
+                  .slice(0, visibleProducts)
+                  .map((product: Product) => {
+                    const inStock = (product?.stock as number) > 0;
+                    return (
+                      <tr key={product._id} className="hover:bg-shop_cream/50">
+                        <td className="p-4">
+                          <div className="flex items-center gap-3">
+                            {product?.images?.[0] && (
+                              <Link
+                                href={`/product/${product?.slug?.current}`}
+                                className="hidden h-18 w-18 shrink-0 overflow-hidden rounded-xl border border-shop_border bg-white md:inline-flex"
+                              >
+                                <Image
+                                  src={urlFor(product.images[0]).url()}
+                                  alt={product?.name || "Saved product"}
+                                  width={80}
+                                  height={80}
+                                  className="h-full w-full object-cover"
+                                />
+                              </Link>
+                            )}
+                            <div className="space-y-1">
+                              <Link
+                                href={`/product/${product?.slug?.current}`}
+                                className="line-clamp-2 text-base font-bold text-darkColor hover:text-shop_dark_green hover:underline"
+                              >
+                                {product?.name}
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  removeFavorite(product._id);
+                                  toast.success("Removed from saved items");
+                                }}
+                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-700 hover:underline"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                                <span>Remove</span>
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="hidden p-4 text-base capitalize text-lightColor md:table-cell">
+                          {product?.variant || "—"}
+                        </td>
+                        <td className="hidden p-4 md:table-cell">
+                          <span
+                            className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
+                              inStock
+                                ? "bg-shop_mint text-shop_dark_green"
+                                : "border border-red-200 bg-red-50 text-red-700"
+                            }`}
                           >
-                            <Image
-                              src={urlFor(product?.images[0]).url()}
-                              alt={"product image"}
-                              width={80}
-                              height={80}
-                              className="rounded-md group-hover:scale-105 hoverEffect h-20 w-20 object-contain"
-                            />
-                          </Link>
-                        )}
-                        <p className="line-clamp-1">{product?.name}</p>
-                      </td>
-                      <td className="p-2 capitalize hidden md:table-cell">
-                        {product?.category && (
-                          <p className="uppercase line-clamp-1 text-xs font-medium">
-                            {product.category.map((cat) => cat._ref).join(", ")}
-                          </p>
-                        )}
-                      </td>
-                      <td className="p-2 capitalize hidden md:table-cell">
-                        {product?.variant}
-                      </td>
-                      <td
-                        className={`p-2 w-24 ${
-                          (product?.stock as number) > 0
-                            ? "text-green-600"
-                            : "text-red-600"
-                        } font-medium text-sm hidden md:table-cell`}
-                      >
-                        {(product?.stock as number) > 0
-                          ? "In Stock"
-                          : "Out of Stock"}
-                      </td>
-                      <td className="p-2">
-                        <PriceFormatter amount={product?.price} />
-                      </td>
-                      <td className="p-2">
-                        <AddToCartButton product={product} className="w-full" />
-                      </td>
-                    </tr>
-                  ))}
+                            {inStock ? "In Stock" : "Out of Stock"}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          <PriceFormatter
+                            amount={product?.price}
+                            className="text-base font-bold text-shop_dark_green"
+                          />
+                        </td>
+                        <td className="min-w-44 p-4">
+                          <AddToCartButton product={product} className="w-full" />
+                        </td>
+                      </tr>
+                    );
+                  })}
               </tbody>
             </table>
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-3">
             {visibleProducts < favorites.length && (
-              <div className="my-5">
-                <Button variant="outline" onClick={loadMore}>
-                  Load More
-                </Button>
-              </div>
+              <Button variant="outline" size="lg" onClick={loadMore}>
+                Show More
+              </Button>
             )}
             {visibleProducts > 10 && (
-              <div className="my-5">
-                <Button
-                  onClick={() => setVisibleProducts(10)}
-                  variant="outline"
-                >
-                  Load Less
-                </Button>
-              </div>
+              <Button
+                onClick={() => setVisibleProducts(10)}
+                variant="outline"
+                size="lg"
+              >
+                Show Less
+              </Button>
             )}
           </div>
-          {favorites.length > 0 && (
-            <Button
-              onClick={handleResetWishlist}
-              className="mb-5 font-semibold"
-              variant="destructive"
-              size="lg"
-            >
-              Reset Wishlist
-            </Button>
-          )}
-        </>
+        </div>
       ) : (
-        <div className="flex min-h-[400px] flex-col items-center justify-center space-y-6 px-4 text-center">
-          <div className="relative mb-4">
-            <div className="absolute -top-1 -right-1 h-4 w-4 animate-ping rounded-full bg-muted-foreground/20" />
-            <Heart
-              className="h-12 w-12 text-muted-foreground"
-              strokeWidth={1.5}
-            />
-          </div>
+        <div className="mx-auto flex max-w-lg flex-col items-center justify-center space-y-5 rounded-3xl border border-shop_border bg-white px-6 py-14 text-center shadow-xs">
+          <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-shop_mint text-shop_dark_green">
+            <Heart className="h-8 w-8" />
+          </span>
           <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Your wishlist is empty
+            <h2 className="text-2xl font-extrabold text-darkColor">
+              No saved items yet
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Items added to your wishlist will appear here
+            <p className="text-base text-lightColor">
+              Tap the heart icon on any product to save it here for easy ordering later.
             </p>
           </div>
-          <Button asChild>
-            <Link href="/shop">Continue Shopping</Link>
+          <Button asChild size="lg">
+            <Link href="/shop">
+              <span>Browse Products</span>
+              <ArrowRight className="h-5 w-5" />
+            </Link>
           </Button>
         </div>
       )}

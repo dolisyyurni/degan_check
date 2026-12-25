@@ -1,31 +1,40 @@
-import CategoryProduct from '@/components/CategoryProduct';
-import Container from '@/components/Container';
-import { Title } from '@/components/ui/text';
-import { getCategories } from '@/sanity/queries';
-import { notFound } from 'next/navigation';
-import React from 'react'
+import CategoryProduct from "@/components/CategoryProduct";
+import Container from "@/components/Container";
+import { Title } from "@/components/ui/text";
+import { getCategories } from "@/sanity/queries";
+import { notFound } from "next/navigation";
+import React from "react";
 
-const CategoryPage = async({params}:{params: Promise<{slug: string}>}) => {
-    const { slug } = await params;
-    const categories = await getCategories();
-    if (!categories?.some((category) => category.slug?.current === slug)) {
-        notFound();
-    }
+const CategoryPage = async ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) => {
+  const { slug } = await params;
+  const categories = await getCategories();
+  const activeCategory = categories?.find(
+    (category) => category.slug?.current === slug
+  );
+  if (!activeCategory) {
+    notFound();
+  }
 
-    return (
-        <div className="py-10">
-            <Container>
-                <Title>
-                    Product by Categories:{" "}
-                    <span className="font-bold text-green-600 capitalize tracking-wide">
-                        {slug && slug}
-                    </span>
-                </Title>
-
-                <CategoryProduct categories={categories} slug={slug}/>
-            </Container>
+  return (
+    <div className="min-h-screen bg-shop_cream py-6 md:py-10">
+      <Container className="space-y-4">
+        <div className="rounded-2xl border border-shop_border bg-white p-6 shadow-xs">
+          <p className="text-sm font-bold uppercase tracking-wider text-shop_light_green">
+            Category
+          </p>
+          <Title className="mt-1">
+            {activeCategory.title || slug}
+          </Title>
         </div>
-    )
-}
 
-export default CategoryPage
+        <CategoryProduct categories={categories} slug={slug} />
+      </Container>
+    </div>
+  );
+};
+
+export default CategoryPage;

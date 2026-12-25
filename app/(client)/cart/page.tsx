@@ -21,12 +21,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { Address } from "@/sanity.types";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
@@ -135,265 +129,316 @@ const CartPage = () => {
     }
   };
   return (
-    <div className="bg-gray-50 pb-52 md:pb-10">
+    <div className="min-h-[60vh] bg-shop_cream pb-56 pt-4 md:pb-14 md:pt-8">
       {isSignedIn ? (
         <Container>
           {groupedItems?.length ? (
             <>
-              <div className="flex items-center gap-2 py-5">
-                <ShoppingBag className="text-darkColor" />
-                <Title>Shopping Cart</Title>
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-shop_border bg-white p-5 shadow-xs sm:p-6">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-shop_mint text-shop_dark_green">
+                    <ShoppingBag className="h-6 w-6" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold uppercase tracking-wider text-shop_light_green">
+                      Your Order
+                    </p>
+                    <Title>Shopping Cart</Title>
+                  </div>
+                </div>
+                <Button
+                  onClick={handleResetCart}
+                  variant="destructive"
+                  size="default"
+                >
+                  <Trash className="h-4 w-4" />
+                  <span>Empty Cart</span>
+                </Button>
               </div>
-              <div className="grid lg:grid-cols-3 md:gap-8">
-                <div className="lg:col-span-2 rounded-lg">
-                  <div className="border bg-white rounded-md">
+              <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
+                <div className="lg:col-span-2">
+                  <div className="divide-y divide-shop_border overflow-hidden rounded-2xl border border-shop_border bg-white shadow-xs">
                     {groupedItems?.map(({ product }) => {
                       const itemCount = getItemCount(product?._id);
                       return (
                         <div
                           key={product?._id}
-                          className="border-b p-2.5 last:border-b-0 flex items-center justify-between gap-5"
+                          className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
                         >
-                          <div className="flex flex-1 items-start gap-2 h-36 md:h-44">
-                            {product?.images && (
+                          <div className="flex flex-1 items-start gap-4">
+                            {product?.images?.[0] && (
                               <Link
                                 href={`/product/${product?.slug?.current}`}
-                                className="border p-0.5 md:p-1 mr-2 rounded-md
-                                 overflow-hidden group"
+                                className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-shop_border bg-shop_light_bg sm:h-28 sm:w-28"
                               >
                                 <Image
-                                  src={urlFor(product?.images[0]).url()}
-                                  alt="productImage"
-                                  width={500}
-                                  height={500}
+                                  src={urlFor(product.images[0]).url()}
+                                  alt={product?.name || "Product image"}
+                                  width={240}
+                                  height={240}
                                   loading="lazy"
-                                  className="w-32 md:w-40 h-32 md:h-40 object-cover group-hover:scale-105 hoverEffect"
+                                  className="h-full w-full object-cover"
                                 />
                               </Link>
                             )}
-                            <div className="h-full flex flex-1 flex-col justify-between py-1">
-                              <div className="flex flex-col gap-0.5 md:gap-1.5">
-                                <h2 className="text-base font-semibold line-clamp-1">
-                                  {product?.name}
-                                </h2>
-                                <p className="text-sm capitalize">
-                                  Variant:{" "}
-                                  <span className="font-semibold">
-                                    {product?.variant}
+                            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                              <Link
+                                href={`/product/${product?.slug?.current}`}
+                                className="line-clamp-2 text-lg font-bold text-darkColor hover:text-shop_dark_green hover:underline"
+                              >
+                                {product?.name}
+                              </Link>
+                              <div className="flex flex-wrap gap-2 text-sm text-lightColor">
+                                {product?.variant && (
+                                  <span className="rounded-full bg-shop_cream px-2.5 py-0.5 font-semibold capitalize">
+                                    {product.variant}
                                   </span>
-                                </p>
-                                <p className="text-sm capitalize">
-                                  Status:{" "}
-                                  <span className="font-semibold">
-                                    {product?.status}
+                                )}
+                                {product?.status && (
+                                  <span className="rounded-full bg-shop_mint px-2.5 py-0.5 font-semibold capitalize text-shop_dark_green">
+                                    {product.status}
                                   </span>
-                                </p>
+                                )}
                               </div>
-                              <div className="flex items-center gap-2">
-                                <TooltipProvider>
-                                  <Tooltip>
-                                    <TooltipTrigger>
-                                      <ProductSideMenu
-                                        product={product}
-                                        className="relative top-0 right-0"
-                                      />
-                                    </TooltipTrigger>
-                                    <TooltipContent className="font-bold">
-                                      Add to Favorite
-                                    </TooltipContent>
-                                  </Tooltip>
-                                  <Tooltip>
-                                    <TooltipTrigger>
-                                      <Trash
-                                        onClick={() => {
-                                          deleteCartProduct(product?._id);
-                                          toast.success(
-                                            "Product deleted successfully!"
-                                          );
-                                        }}
-                                        className="w-4 h-4 md:w-5 md:h-5 mr-1 text-gray-500 hover:text-red-600 hoverEffect"
-                                      />
-                                    </TooltipTrigger>
-                                    <TooltipContent className="font-bold bg-red-600">
-                                      Delete product
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </TooltipProvider>
+                              <div className="flex flex-wrap items-center gap-3 pt-1">
+                                <ProductSideMenu
+                                  product={product}
+                                  className="relative top-0 right-0"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    deleteCartProduct(product?._id);
+                                    toast.success("Product removed from cart");
+                                  }}
+                                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 text-sm font-semibold text-red-700 hover:bg-red-100 hoverEffect"
+                                >
+                                  <Trash className="h-4 w-4" />
+                                  <span>Remove</span>
+                                </button>
                               </div>
                             </div>
                           </div>
-                          <div className="flex flex-col items-start justify-between h-36 md:h-44 p-0.5 md:p-1">
+                          <div className="flex items-center justify-between gap-4 border-t border-shop_border pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                             <PriceFormatter
                               amount={(product?.price as number) * itemCount}
-                              className="font-bold text-lg"
+                              className="text-xl font-extrabold text-shop_dark_green"
                             />
                             <QuantityButtons product={product} />
                           </div>
                         </div>
                       );
                     })}
-                    <Button
-                      onClick={handleResetCart}
-                      className="m-5 font-semibold"
-                      variant="destructive"
-                    >
-                      Reset Cart
-                    </Button>
                   </div>
                 </div>
-                <div>
-                  <div className="lg:col-span-1">
-                    <div className="hidden md:inline-block w-full bg-white p-6 rounded-lg border">
-                      <h2 className="text-xl font-semibold mb-4">
-                        Order Summary
-                      </h2>
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <span>SubTotal</span>
-                          <PriceFormatter amount={getSubTotalPrice()} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span>Discount</span>
-                          <PriceFormatter
-                            amount={getSubTotalPrice() - getTotalPrice()}
-                          />
-                        </div>
-                        <Separator />
-                        <div className="flex items-center justify-between font-semibold text-lg">
-                          <span>Total</span>
-                          <PriceFormatter
-                            amount={getTotalPrice()}
-                            className="text-lg font-bold text-black"
-                          />
-                        </div>
-                        <Button
-                          className="w-full rounded-full font-semibold tracking-wide hoverEffect"
-                          size="lg"
-                          disabled={loading}
-                          onClick={handleCheckout}
-                        >
-                          {loading ? "Please wait..." : "Proceed to Checkout"}
-                        </Button>
+                <div className="space-y-5">
+                  <div className="hidden rounded-2xl border border-shop_border bg-white p-6 shadow-xs md:block">
+                    <h2 className="mb-4 text-xl font-extrabold text-shop_dark_green">
+                      Order Summary
+                    </h2>
+                    <div className="space-y-3.5 text-base">
+                      <div className="flex items-center justify-between text-lightColor">
+                        <span>Subtotal</span>
+                        <PriceFormatter
+                          amount={getSubTotalPrice()}
+                          className="font-semibold text-darkColor"
+                        />
                       </div>
-                    </div>
-                    {userLoaded && (
-                      <div className="bg-white rounded-md mt-5">
-                        <Card>
-                          <CardHeader>
-                            <CardTitle>Delivery Address</CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <RadioGroup
-                              value={selectedAddress?._id}
-                            >
-                              {addresses?.map((address) => (
-                                <div
-                                  key={address?._id}
-                                  onClick={() => setSelectedAddress(address)}
-                                  className={`flex items-center space-x-2 mb-4 cursor-pointer ${selectedAddress?._id === address?._id && "text-shop_dark_green"}`}
-                                >
-                                  <RadioGroupItem
-                                    value={address?._id.toString()}
-                                  />
-                                  <Label
-                                    htmlFor={`address-${address?._id}`}
-                                    className="grid gap-1.5 flex-1"
-                                  >
-                                    <span className="font-semibold">
-                                      {address?.name}
-                                    </span>
-                                    <span className="text-sm text-black/60">
-                                      {address.address}, {address.city},{" "}
-                                      {address.subdistrict ?? address.state} {address.zip}
-                                    </span>
-                                  </Label>
-                                </div>
-                              ))}
-                            </RadioGroup>
-                            <Dialog open={addressDialogOpen} onOpenChange={setAddressDialogOpen}>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                className="w-full mt-4"
-                                onClick={() => setAddressDialogOpen(true)}
-                              >
-                                Add New Address
-                              </Button>
-                              <DialogContent>
-                                <DialogHeader>
-                                  <DialogTitle>Add a New Address</DialogTitle>
-                                  <DialogDescription>Enter your delivery address.</DialogDescription>
-                                </DialogHeader>
-                                <form action={addressFormAction} className="grid gap-3">
-                                  <Label htmlFor="address-name">Address name</Label>
-                                  <Input id="address-name" name="name" placeholder="Home, Office, etc." maxLength={50} required />
-                                  <Label htmlFor="address-street">Street address</Label>
-                                  <Input id="address-street" name="address" placeholder="Street name, house number, apartment" minLength={5} maxLength={100} required />
-                                  <div className="grid grid-cols-2 gap-3">
-                                    <div className="grid gap-2">
-                                      <Label htmlFor="address-city">City</Label>
-                                      <Input id="address-city" name="city" required />
-                                    </div>
-                                    <div className="grid gap-2">
-                                      <Label htmlFor="address-subdistrict">District</Label>
-                                      <Input id="address-subdistrict" name="subdistrict" required />
-                                    </div>
-                                  </div>
-                                  <Label htmlFor="address-zip">Postal code</Label>
-                                  <Input id="address-zip" name="zip" inputMode="numeric" pattern="\d{5}(-\d{4})?" placeholder="12345" required />
-                                  <label className="flex items-center gap-2 text-sm">
-                                    <input type="checkbox" name="default" className="size-4 accent-green-700" />
-                                    Set as my default address
-                                  </label>
-                                  <DialogFooter>
-                                    <Button type="button" variant="outline" onClick={() => setAddressDialogOpen(false)}>
-                                      Cancel
-                                    </Button>
-                                    <Button type="submit" disabled={addressPending}>
-                                      {addressPending ? "Saving..." : "Save address"}
-                                    </Button>
-                                  </DialogFooter>
-                                </form>
-                              </DialogContent>
-                            </Dialog>
-                          </CardContent>
-                        </Card>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                {/* Order summary for mobile view */}
-                <div className="md:hidden fixed bottom-0 left-0 w-full bg-white pt-2">
-                  <div className="bg-white p-4 rounded-lg border mx-4">
-                    <h2>Order Summary</h2>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span>SubTotal</span>
-                        <PriceFormatter amount={getSubTotalPrice()} />
-                      </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between text-lightColor">
                         <span>Discount</span>
                         <PriceFormatter
                           amount={getSubTotalPrice() - getTotalPrice()}
+                          className="font-semibold text-shop_orange"
                         />
                       </div>
                       <Separator />
-                      <div className="flex items-center justify-between font-semibold text-lg">
-                        <span>Total</span>
+                      <div className="flex items-center justify-between text-lg font-extrabold">
+                        <span className="text-darkColor">Total</span>
                         <PriceFormatter
                           amount={getTotalPrice()}
-                          className="text-lg font-bold text-black"
+                          className="text-2xl font-extrabold text-shop_dark_green"
                         />
                       </div>
                       <Button
-                        className="w-full rounded-full font-semibold tracking-wide hoverEffect"
+                        className="mt-2 w-full"
                         size="lg"
                         disabled={loading}
                         onClick={handleCheckout}
                       >
-                        {loading ? "Please wait..." : "Proceed to Checkout"}
+                        {loading ? "Please wait..." : "Pay with QRIS"}
                       </Button>
                     </div>
+                  </div>
+                  {userLoaded && (
+                    <Card className="rounded-2xl border border-shop_border bg-white shadow-xs">
+                      <CardHeader>
+                        <CardTitle className="text-xl font-extrabold text-shop_dark_green">
+                          Delivery Address
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <RadioGroup
+                          value={selectedAddress?._id}
+                          className="space-y-3"
+                        >
+                          {addresses?.map((address) => {
+                            const isSelected =
+                              selectedAddress?._id === address?._id;
+                            return (
+                              <div
+                                key={address?._id}
+                                onClick={() => setSelectedAddress(address)}
+                                className={`flex cursor-pointer items-start space-x-3 rounded-xl border p-3.5 hoverEffect ${
+                                  isSelected
+                                    ? "border-shop_dark_green bg-shop_mint/60 text-shop_dark_green"
+                                    : "border-shop_border bg-shop_cream hover:border-shop_light_green/50"
+                                }`}
+                              >
+                                <RadioGroupItem
+                                  value={address?._id.toString()}
+                                  className="mt-1 h-5 w-5"
+                                />
+                                <Label
+                                  htmlFor={`address-${address?._id}`}
+                                  className="grid flex-1 cursor-pointer gap-1"
+                                >
+                                  <span className="text-base font-bold text-darkColor">
+                                    {address?.name}
+                                  </span>
+                                  <span className="text-sm leading-snug text-lightColor">
+                                    {address.address}, {address.city},{" "}
+                                    {address.subdistrict ?? address.state}{" "}
+                                    {address.zip}
+                                  </span>
+                                </Label>
+                              </div>
+                            );
+                          })}
+                        </RadioGroup>
+                        <Dialog
+                          open={addressDialogOpen}
+                          onOpenChange={setAddressDialogOpen}
+                        >
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="lg"
+                            className="mt-4 w-full"
+                            onClick={() => setAddressDialogOpen(true)}
+                          >
+                            Add New Address
+                          </Button>
+                          <DialogContent className="rounded-2xl border-shop_border bg-white p-6">
+                            <DialogHeader>
+                              <DialogTitle className="text-2xl font-extrabold text-shop_dark_green">
+                                Add a New Address
+                              </DialogTitle>
+                              <DialogDescription className="text-base text-lightColor">
+                                Enter your delivery address carefully.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <form action={addressFormAction} className="grid gap-3.5">
+                              <Label htmlFor="address-name" className="text-base font-semibold">
+                                Address name
+                              </Label>
+                              <Input
+                                id="address-name"
+                                name="name"
+                                placeholder="Home, Office, etc."
+                                maxLength={50}
+                                required
+                                className="h-12 text-base"
+                              />
+                              <Label htmlFor="address-street" className="text-base font-semibold">
+                                Street address
+                              </Label>
+                              <Input
+                                id="address-street"
+                                name="address"
+                                placeholder="Street name, house number"
+                                minLength={5}
+                                maxLength={100}
+                                required
+                                className="h-12 text-base"
+                              />
+                              <div className="grid grid-cols-2 gap-3">
+                                <div className="grid gap-2">
+                                  <Label htmlFor="address-city" className="text-base font-semibold">
+                                    City
+                                  </Label>
+                                  <Input id="address-city" name="city" required className="h-12 text-base" />
+                                </div>
+                                <div className="grid gap-2">
+                                  <Label htmlFor="address-subdistrict" className="text-base font-semibold">
+                                    District
+                                  </Label>
+                                  <Input
+                                    id="address-subdistrict"
+                                    name="subdistrict"
+                                    required
+                                    className="h-12 text-base"
+                                  />
+                                </div>
+                              </div>
+                              <Label htmlFor="address-zip" className="text-base font-semibold">
+                                Postal code
+                              </Label>
+                              <Input
+                                id="address-zip"
+                                name="zip"
+                                inputMode="numeric"
+                                pattern="\d{5}(-\d{4})?"
+                                placeholder="12345"
+                                required
+                                className="h-12 text-base"
+                              />
+                              <label className="flex items-center gap-2.5 text-base">
+                                <input
+                                  type="checkbox"
+                                  name="default"
+                                  className="size-5 accent-shop_dark_green"
+                                />
+                                Set as my default address
+                              </label>
+                              <DialogFooter className="gap-2 pt-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => setAddressDialogOpen(false)}
+                                >
+                                  Cancel
+                                </Button>
+                                <Button type="submit" disabled={addressPending}>
+                                  {addressPending ? "Saving..." : "Save Address"}
+                                </Button>
+                              </DialogFooter>
+                            </form>
+                          </DialogContent>
+                        </Dialog>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+                {/* Order summary for mobile view */}
+                <div className="fixed bottom-0 left-0 z-40 w-full border-t border-shop_border bg-white/95 p-4 shadow-lg backdrop-blur-md md:hidden">
+                  <div className="mx-auto max-w-screen-sm space-y-2.5">
+                    <div className="flex items-center justify-between text-base">
+                      <span className="font-semibold text-lightColor">
+                        Total
+                      </span>
+                      <PriceFormatter
+                        amount={getTotalPrice()}
+                        className="text-xl font-extrabold text-shop_dark_green"
+                      />
+                    </div>
+                    <Button
+                      className="w-full"
+                      size="lg"
+                      disabled={loading}
+                      onClick={handleCheckout}
+                    >
+                      {loading ? "Please wait..." : "Pay with QRIS"}
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -405,40 +450,96 @@ const CartPage = () => {
       ) : (
         <NoAccess />
       )}
-      <Dialog open={!!checkout} onOpenChange={(open) => { if (!open) setCheckout(null); }}>
-        <DialogContent>
+      <Dialog
+        open={!!checkout}
+        onOpenChange={(open) => {
+          if (!open) setCheckout(null);
+        }}
+      >
+        <DialogContent className="rounded-2xl border-shop_border bg-white p-6">
           <DialogHeader>
-            <DialogTitle>Bayar dengan QRIS</DialogTitle>
-            <DialogDescription>Scan QRIS dengan aplikasi pembayaran Anda. Pesanan akan menunggu verifikasi pembayaran.</DialogDescription>
+            <DialogTitle className="text-2xl font-extrabold text-shop_dark_green">
+              Bayar dengan QRIS
+            </DialogTitle>
+            <DialogDescription className="text-base text-lightColor">
+              Scan QRIS dengan aplikasi pembayaran Anda. Pesanan akan menunggu verifikasi pembayaran.
+            </DialogDescription>
           </DialogHeader>
-          {checkout && <div className="grid justify-items-center gap-3 text-center">
-            <img src={checkout.qrisImageUrl} alt="QRIS untuk pembayaran" className="max-h-72 w-auto rounded border bg-white p-2" />
-            <p className="font-semibold">Total: Rp{checkout.totalToPay.toLocaleString("id-ID")}</p>
-            <p className="text-sm text-muted-foreground">Nomor pesanan: {checkout.orderNumber}</p>
-            <p className="text-sm">Simpan bukti pembayaran. Status pesanan masih menunggu konfirmasi admin.</p>
-            {!proofSent ? <form className="grid w-full gap-3 text-left" onSubmit={async (event) => {
-              event.preventDefault();
-              if (!checkout) return;
-              const formData = new FormData(event.currentTarget);
-              formData.set("orderId", checkout.id);
-              setProofUploading(true);
-              try {
-                const result = await uploadPaymentProof(formData);
-                if (result.success) setProofSent(true);
-                toast[result.success ? "success" : "error"](result.message);
-              } catch {
-                toast.error("Gagal mengirim bukti pembayaran.");
-              } finally {
-                setProofUploading(false);
-              }
-            }}>
-              <Label htmlFor="payment-proof">Unggah bukti pembayaran</Label>
-              <Input id="payment-proof" name="proof" type="file" accept="image/png,image/jpeg,image/webp" required />
-              <p className="text-xs text-muted-foreground">PNG, JPG, atau WebP; maksimal 5 MB.</p>
-              <Button type="submit" disabled={proofUploading}>{proofUploading ? "Mengirim bukti..." : "Kirim bukti ke admin"}</Button>
-            </form> : <p className="text-sm font-medium text-green-700">Bukti terkirim. Admin akan memverifikasi pembayaran Anda.</p>}
-          </div>}
-          <DialogFooter><Button type="button" disabled={proofUploading} onClick={() => { setCheckout(null); resetCart(); }}>Selesai</Button></DialogFooter>
+          {checkout && (
+            <div className="grid justify-items-center gap-3.5 text-center">
+              <img
+                src={checkout.qrisImageUrl}
+                alt="QRIS untuk pembayaran"
+                className="max-h-72 w-auto rounded-2xl border border-shop_border bg-white p-3 shadow-xs"
+              />
+              <p className="text-xl font-extrabold text-shop_dark_green">
+                Total: Rp{checkout.totalToPay.toLocaleString("id-ID")}
+              </p>
+              <p className="text-sm font-semibold text-lightColor">
+                Nomor pesanan: {checkout.orderNumber}
+              </p>
+              <p className="text-sm text-lightColor">
+                Simpan bukti pembayaran. Status pesanan masih menunggu konfirmasi admin.
+              </p>
+              {!proofSent ? (
+                <form
+                  className="grid w-full gap-3 text-left"
+                  onSubmit={async (event) => {
+                    event.preventDefault();
+                    if (!checkout) return;
+                    const formData = new FormData(event.currentTarget);
+                    formData.set("orderId", checkout.id);
+                    setProofUploading(true);
+                    try {
+                      const result = await uploadPaymentProof(formData);
+                      if (result.success) setProofSent(true);
+                      toast[result.success ? "success" : "error"](result.message);
+                    } catch {
+                      toast.error("Gagal mengirim bukti pembayaran.");
+                    } finally {
+                      setProofUploading(false);
+                    }
+                  }}
+                >
+                  <Label htmlFor="payment-proof" className="text-base font-semibold">
+                    Unggah bukti pembayaran
+                  </Label>
+                  <Input
+                    id="payment-proof"
+                    name="proof"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    required
+                    className="h-12 pt-2.5 text-base"
+                  />
+                  <p className="text-sm text-shop_light_text">
+                    PNG, JPG, atau WebP; maksimal 5 MB.
+                  </p>
+                  <Button type="submit" size="lg" disabled={proofUploading}>
+                    {proofUploading ? "Mengirim bukti..." : "Kirim bukti ke admin"}
+                  </Button>
+                </form>
+              ) : (
+                <p className="rounded-xl bg-shop_mint px-4 py-3 text-base font-bold text-shop_dark_green">
+                  Bukti terkirim. Admin akan memverifikasi pembayaran Anda.
+                </p>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              disabled={proofUploading}
+              onClick={() => {
+                setCheckout(null);
+                resetCart();
+              }}
+            >
+              Selesai
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

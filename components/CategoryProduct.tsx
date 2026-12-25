@@ -1,27 +1,28 @@
-"use client"
-import { Category, Product } from '@/sanity.types';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react'
-import { Button } from './ui/button';
-import { client } from '@/sanity/lib/client';
-import { AnimatePresence, motion } from 'motion/react'
-import { Loader2 } from 'lucide-react';
-import NoProductAvailable from './NoProductAvailable';
-import ProductCard from './ProductCard';
+"use client";
+import { Category, Product } from "@/sanity.types";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { client } from "@/sanity/lib/client";
+import { AnimatePresence, motion } from "motion/react";
+import { Loader2 } from "lucide-react";
+import NoProductAvailable from "./NoProductAvailable";
+import ProductCard from "./ProductCard";
+import { cn } from "@/lib/utils";
 
 interface Props {
-    categories: Category[];
-    slug: string;
+  categories: Category[];
+  slug: string;
 }
 
-const CategoryProduct = ({categories, slug}: Props) => {
+const CategoryProduct = ({ categories, slug }: Props) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const handleCateogyChange = (newSlug: string) => {
+
+  const handleCategoryChange = (newSlug: string) => {
     if (newSlug === slug) return;
     router.push(`/category/${newSlug}`, { scroll: false });
-  }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -33,7 +34,9 @@ const CategoryProduct = ({categories, slug}: Props) => {
           *[_type == "product" && references(*[_type == "category" && slug.current == $categorySlug]._id)] | order(name asc) {
             ..., "category": category[]->title
           }`;
-        const data = await client.fetch<Product[]>(query, { categorySlug: slug });
+        const data = await client.fetch<Product[]>(query, {
+          categorySlug: slug,
+        });
         if (!cancelled) setProducts(data ?? []);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -50,41 +53,64 @@ const CategoryProduct = ({categories, slug}: Props) => {
   }, [slug]);
 
   return (
-    <div className="py-5 flex flex-col md:flex-row items-start gap-5">
-        <div className="flex flex-col md:main-w-40 border">
-          {categories?.map((item)=>(
-            <Button onClick={()=> handleCateogyChange(item?.slug?.current as string)} key={item?._id} className={`bg-transparent border-0 p-0 rounded-none text-darkColor shadow-none hover:bg-shop_orange hover:text-white font-semibold hoverEffect border-b last:border-b-0 transition-colors capitalize ${item?.slug?.current === slug && "bg-shop_orange text-white border-shop_orange"}`}>
-              <p className="w-full text-left px-2">
+    <div className="grid gap-6 py-6 md:grid-cols-[240px_1fr] md:items-start">
+      <div className="overflow-hidden rounded-2xl border border-shop_border bg-white p-3 shadow-xs">
+        <p className="px-3 pb-2 pt-1 text-sm font-bold uppercase tracking-wider text-shop_light_green">
+          Categories
+        </p>
+        <div className="flex flex-col gap-1.5">
+          {categories?.map((item) => {
+            const itemSlug = item?.slug?.current as string;
+            const isActive = itemSlug === slug;
+            return (
+              <button
+                type="button"
+                onClick={() => handleCategoryChange(itemSlug)}
+                key={item?._id}
+                className={cn(
+                  "flex min-h-11 w-full items-center rounded-xl px-4 py-2 text-left text-base font-semibold capitalize hoverEffect",
+                  isActive
+                    ? "bg-shop_dark_green text-white shadow-sm"
+                    : "text-darkColor hover:bg-shop_mint hover:text-shop_dark_green"
+                )}
+              >
                 {item?.title}
-              </p>
-            </Button>
-          ))}
+              </button>
+            );
+          })}
         </div>
+      </div>
 
-        <div className="flex-1">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-10 min-h-80 space-y-4 text-center bg-gray-100 rounded-lg w-full">
-              <div className="flex items-center space-x-2 text-blue-600">
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span>Product is loading...</span>
-              </div>
-            </div> 
-          ) : products?.length > 0 ? (    
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
-              {products?.map((product: Product)=>(
-                <AnimatePresence key={product._id}>
-                  <motion.div>
-                    <ProductCard product={product}/>
-                  </motion.div>
-                </AnimatePresence>
+      <div className="min-w-0 flex-1">
+        {loading ? (
+          <div className="flex min-h-80 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-shop_border bg-white py-10 text-center">
+            <Loader2 className="h-9 w-9 animate-spin text-shop_dark_green" />
+            <span className="text-lg font-semibold text-darkColor">
+              Loading products...
+            </span>
+          </div>
+        ) : products?.length > 0 ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {products.map((product: Product) => (
+                <motion.div
+                  key={product._id}
+                  initial={{ opacity: 0.4 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="flex"
+                >
+                  <ProductCard product={product} />
+                </motion.div>
               ))}
-            </div>
-          ) : ( 
-            <NoProductAvailable selectedTab={slug} className="mt-0 w-full" />
-          )}
-        </div>
+            </AnimatePresence>
+          </div>
+        ) : (
+          <NoProductAvailable selectedTab={slug} className="mt-0 w-full" />
+        )}
+      </div>
     </div>
-  )
-}
+  );
+};
 
-export default CategoryProduct
+export default CategoryProduct;

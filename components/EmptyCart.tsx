@@ -1,72 +1,48 @@
 "use client";
-import { ShoppingCart } from "lucide-react";
+import { ArrowRight, ShoppingCart } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import emptyCart from "@/images/emptyCart.png";
 import Image from "next/image";
 
 export default function EmptyCart() {
   return (
-    <div className="py-10 md:py-20 bg-gradient-to-b from-blue-50 to-white flex items-center justify-center p-4">
+    <div className="flex items-center justify-center py-12 md:py-20">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full space-y-8"
+        transition={{ duration: 0.35 }}
+        className="w-full max-w-lg space-y-6 rounded-3xl border border-shop_border bg-white p-8 text-center shadow-sm sm:p-10"
       >
-        <motion.div
-          animate={{
-            scale: [1, 1.1, 1],
-            rotate: [0, 5, -5, 0],
-          }}
-          transition={{
-            repeat: Infinity,
-            duration: 5,
-            ease: "easeInOut",
-          }}
-          className="relative w-48 h-48 mx-auto"
-        >
+        <div className="relative mx-auto h-44 w-44">
           <Image
             src={emptyCart}
             alt="Empty shopping cart"
             fill
             style={{ objectFit: "contain" }}
-            className="drop-shadow-lg"
           />
-          <motion.div
-            animate={{
-              x: [0, -10, 10, 0],
-              y: [0, -5, 5, 0],
-            }}
-            transition={{
-              repeat: Infinity,
-              duration: 3,
-              ease: "linear",
-            }}
-            className="absolute -top-4 -right-4 bg-blue-500 rounded-full p-2"
-          >
-            <ShoppingCart size={24} className="text-white" />
-          </motion.div>
-        </motion.div>
+          <span className="absolute -top-2 -right-2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-shop_dark_green text-white shadow-md">
+            <ShoppingCart size={20} />
+          </span>
+        </div>
 
-        <div className="text-center space-y-4">
-          <h2 className="text-3xl font-bold text-gray-800">
-            Your cart is feeling lonely
+        <div className="space-y-3">
+          <h2 className="text-2xl font-extrabold text-darkColor sm:text-3xl">
+            Your cart is empty
           </h2>
-          <p className="text-gray-600">
-            It looks like you haven&apos;t added anything to your cart yet.
-            Let&apos;s change that and find some amazing products for you!
+          <p className="text-base leading-relaxed text-lightColor">
+            You haven&apos;t added any fresh drinks or snacks yet. Explore our
+            menu to find something refreshing.
           </p>
         </div>
 
-        <div>
-          <Link
-            href="/"
-            className="block bg-darkColor/5 border border-darkColor/20 text-center py-2.5 rounded-full text-sm font-semibold tracking-wide hover:border-darkColor hover:bg-darkColor hover:text-white hoverEffect"
-          >
-            Discover Products
-          </Link>
-        </div>
+        <Link
+          href="/shop"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-shop_dark_green px-6 text-base font-bold text-white shadow-sm hover:bg-shop_light_green hoverEffect"
+        >
+          <span>Browse Products</span>
+          <ArrowRight className="h-5 w-5" />
+        </Link>
       </motion.div>
     </div>
   );
