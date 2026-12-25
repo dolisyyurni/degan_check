@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Leaf } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
@@ -19,9 +19,14 @@ const Logo = ({
       aria-label="Degan Check home"
     >
       {!hideIcon && (
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-shop_dark_green text-white shadow-sm group-hover:bg-shop_light_green hoverEffect">
-          <Leaf className="h-5 w-5" strokeWidth={2.4} />
-        </span>
+        <Image
+          src="/favicon.ico"
+          alt=""
+          width={40}
+          height={40}
+          unoptimized
+          className="h-10 w-10 shrink-0 object-contain"
+        />
       )}
       <span
         className={cn(
