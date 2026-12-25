@@ -5,7 +5,7 @@ import Logo from "./Logo";
 import HeaderMenu from "./HeaderMenu";
 import CartIcon from "./CartIcon";
 import FavoriteButton from "./FavoriteButton";
-import SignIn from "./SignIn";
+import SignIn from "./Signin";
 import MobileMenu from "./MobileMenu";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { ClerkLoaded, UserButton, Show } from "@clerk/nextjs";
