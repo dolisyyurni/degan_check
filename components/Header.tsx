@@ -53,11 +53,10 @@ const Header = async () => {
             <Show when="signed-in">
               <Link
                 href="/orders"
-                className="group relative inline-flex h-11 items-center gap-2 rounded-xl border border-shop_border bg-shop_cream px-2.5 sm:px-3 text-sm font-semibold text-darkColor hover:border-shop_light_green hover:bg-shop_mint hover:text-shop_dark_green hoverEffect"
+                className="group relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-shop_border bg-shop_cream text-darkColor hover:border-shop_light_green hover:bg-shop_mint hover:text-shop_dark_green hoverEffect"
                 aria-label={`Orders, ${orders?.length ?? 0}`}
               >
                 <ClipboardList className="h-5 w-5 shrink-0" />
-                <span className="hidden xl:inline">Orders</span>
                 <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-shop_dark_green px-1 text-[11px] font-bold text-white shadow-sm">
                   {orders?.length ? orders.length : 0}
                 </span>

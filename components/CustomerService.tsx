@@ -53,27 +53,27 @@ const extraData = [
 const CustomerService = async () => {
   return (
     <div className="space-y-12 pb-6">
-      <section className="rounded-3xl bg-shop_dark_green p-6 text-white shadow-md sm:p-8 lg:p-10">
-        <div className="space-y-2 pb-6 border-b border-white/15">
-          <p className="text-sm font-bold uppercase tracking-wider text-emerald-300">
+      <section className="rounded-3xl border border-shop_border bg-white p-6 shadow-xs sm:p-8 lg:p-10">
+        <div className="space-y-1 pb-6 border-b border-shop_border">
+          <p className="text-sm font-bold uppercase tracking-wider text-shop_light_green">
             Simple Guide
           </p>
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <Title>
             How to Order in 3 Easy Steps
-          </h2>
+          </Title>
         </div>
 
         <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3">
           {orderSteps.map((item) => (
             <div
               key={item.step}
-              className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/10 p-5"
+              className="flex flex-col gap-3 rounded-2xl border border-shop_border bg-shop_cream p-5"
             >
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-300 text-xl font-extrabold text-shop_dark_green">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-shop_mint text-xl font-extrabold text-shop_dark_green">
                 {item.step}
               </span>
-              <h3 className="text-lg font-bold text-white">{item.title}</h3>
-              <p className="text-base leading-relaxed text-emerald-50">
+              <h3 className="text-lg font-bold text-darkColor">{item.title}</h3>
+              <p className="text-base leading-relaxed text-lightColor">
                 {item.description}
               </p>
             </div>
